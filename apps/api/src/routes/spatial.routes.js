@@ -43,7 +43,7 @@ export function registerSpatialRoutes(app, { requireAuth, limitProvider, wrap, s
           'X-ADVERSE-ENGINE-KEY': serviceKey,
         },
         body: JSON.stringify(parsed.data),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(90000),
       });
       if (!response.ok) {
         return sendError(res, 502, '3D_LAYOUT_FAILED', 'The 3D map could not be arranged. Please try again.');
