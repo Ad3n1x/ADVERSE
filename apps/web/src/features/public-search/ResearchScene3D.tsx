@@ -90,7 +90,7 @@ export default function ResearchScene3D() {
     }
   }, [compact, size.width]);
 
-  return <div className="landing-3d-stage" ref={hostRef} role="img" aria-label="Interactive illustrative three-dimensional network showing a research question connected to public sources, entities, events and evidence review">
+  return <div className="landing-3d-stage" ref={hostRef} role="img" aria-label="Interactive 3D map showing how a question connects to sources, people, events and review notes">
     <div className="landing-3d-grid" aria-hidden="true"/>
     <div className="landing-3d-orbit landing-3d-orbit-one" aria-hidden="true"/>
     <div className="landing-3d-orbit landing-3d-orbit-two" aria-hidden="true"/>
@@ -118,8 +118,8 @@ export default function ResearchScene3D() {
       d3AlphaDecay={0.035}
       controlType="orbit"
     />
-    <div className="landing-3d-label landing-3d-label-top">LIVE RELATIONSHIP MODEL <span>ILLUSTRATIVE DATA</span></div>
-    <div className="landing-3d-label landing-3d-label-bottom"><span><i className="source"/> SOURCES</span><span><i className="entity"/> ENTITIES</span><span><i className="claim"/> REVIEW LEADS</span></div>
-    <div className="landing-3d-hint">DRAG TO EXPLORE · SCROLL TO DISCOVER</div>
+    <div className="landing-3d-label landing-3d-label-top">3D CONNECTIONS MAP <span>SAMPLE VIEW</span></div>
+    <div className="landing-3d-label landing-3d-label-bottom"><span><i className="source"/> SOURCES</span><span><i className="entity"/> PEOPLE & GROUPS</span><span><i className="claim"/> REVIEW NOTES</span></div>
+    <div className="landing-3d-hint">DRAG TO MOVE · SCROLL TO ZOOM</div>
   </div>;
 }
