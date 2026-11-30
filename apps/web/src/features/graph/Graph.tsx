@@ -212,14 +212,14 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
         <p>Drag to move around · Scroll to zoom · Select an item to see more</p>
       </div>
       <div className="adverse-3d-counts">
-        <span><b>{visibleEntities.length}</b> entities</span>
+        <span><b>{visibleEntities.length}</b> items</span>
         <span><b>{sourceNodes.length}</b> sources</span>
         <span><b>{graphData.links.length}</b> connections</span>
       </div>
     </header>
     <div className="adverse-3d-toolbar">
       <label className="adverse-3d-search"><Search size={15} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search names and sources…" /></label>
-      <select aria-label="Filter relationship type" value={relationshipFilter} onChange={e => setRelationshipFilter(e.target.value)}>
+      <select aria-label="Filter connections by type" value={relationshipFilter} onChange={e => setRelationshipFilter(e.target.value)}>
         <option value="all">All connections</option>
         {relationTypes.map(type => <option key={type} value={type}>{type}</option>)}
       </select>
