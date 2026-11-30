@@ -41,5 +41,11 @@ export type ExperienceResearchRun = {
   successfulSearches: number;
   providerNames: string[];
   coverage: string;
+  pythonReview?: {
+    summary?: { shortSummary?: string; sourceCount?: number; differentWebsites?: number; sourcesWithDates?: number; possibleDuplicatePairs?: number; notice?: string } | null;
+    possibleDuplicates?: Array<{ firstId: string; secondId: string; similarity: number; reason: string }>;
+    entityCandidates?: Array<{ name: string; type: string; sourceIds: string[] }>;
+    claimCandidates?: Array<{ text: string; sourceIds: string[]; type: string }>;
+  } | null;
   recordedAt: string;
 };
