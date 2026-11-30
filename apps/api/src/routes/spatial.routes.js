@@ -28,7 +28,7 @@ const layoutSchema = z.object({
 function serviceUrl() {
   const value = String(process.env.INTELLIGENCE_SERVICE_URL || '').trim();
   if (!value) return '';
-  return /^https?:\\/\\//i.test(value) ? value.replace(/\\/$/, '') : 'http://' + value.replace(/\\/$/, '');
+  return /^https?:\/\//i.test(value) ? value.replace(/\/$/, '') : 'http://' + value.replace(/\/$/, '');
 }
 
 export function registerSpatialRoutes(app, { requireAuth, limitProvider, wrap, sendError }) {
