@@ -127,10 +127,16 @@ test('authenticated experience supports source triage, claim links, chronology, 
   await page.getByLabel('What do you want to accomplish?').fill('Research public energy storage');
   await page.getByRole('button', { name: /^start$/i }).click();
   await expect(page.locator('.experience-source-card').getByText('Public energy storage report').first()).toBeVisible({ timeout: 30_000 });
-  const coverageDetails = page.locator('details.experience-progress-details').filter({ hasText: 'Research coverage and source quality' });
+  const coverageDetails = page.locator('details.experience-progress-details').filter({ hasText: 'How useful are the sources?' });
   await coverageDetails.locator('summary').click();
-  await expect(page.getByRole('heading', { name: /what this result set covers/i })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /known source dates/i })).toBeVisible();
+  const coveragePanel = page.locator('.experience-coverage-panel');
+  await expect(coveragePanel.getByRole('heading', { name: /what this result set covers/i })).toBeVisible();
+  await expect(coveragePanel.getByText('Descriptive metadata only')).toBeVisible();
+  await expect(coveragePanel.getByText('SOURCES')).toBeVisible();
+  await expect(coveragePanel.getByText('HOSTNAMES')).toBeVisible();
+  await expect(coveragePanel.getByText('PROVIDERS')).toBeVisible();
+  await expect(coveragePanel.getByText('NO PUBLICATION DATE')).toBeVisible();
+  await expect(coveragePanel.getByText(/does not calculate credibility or truth/i)).toBeVisible();
 
   await page.locator('.experience-source-review-actions button').filter({ hasText: 'Useful' }).click();
   await page.getByLabel('Analyst note for Public energy storage report').fill('Compare this with an independent deployment dataset.');
