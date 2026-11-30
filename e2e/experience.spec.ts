@@ -133,7 +133,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   await expect(coveragePanel.getByRole('heading', { name: /what this result set covers/i })).toBeVisible();
   await expect(coveragePanel.getByText('Descriptive metadata only')).toBeVisible();
   await expect(coveragePanel.getByText('SOURCES')).toBeVisible();
-  await expect(coveragePanel.getByText('HOSTNAMES')).toBeVisible();
+  await expect(coveragePanel.getByText('HOSTNAMES', { exact: true }).first()).toBeVisible();
   await expect(coveragePanel.getByText('PROVIDERS')).toBeVisible();
   await expect(coveragePanel.getByText('NO PUBLICATION DATE')).toBeVisible();
   await expect(coveragePanel.getByText(/does not calculate credibility or truth/i)).toBeVisible();
