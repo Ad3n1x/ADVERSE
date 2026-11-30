@@ -158,7 +158,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   await page.getByRole('button', { name: /export json/i }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toContain('dossier.json');
-  await expect(page.getByRole('heading', { name: /reproducible search runs/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Past searches', exact: true })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
