@@ -29,9 +29,10 @@ def build_scene_geometry(nodes: list[dict], links: list[dict]) -> dict:
             continue
         mesh = trimesh.creation.cylinder(radius=0.22, height=length, sections=6)
         transform = trimesh.geometry.align_vectors([0, 0, 1], direction)
-        if transform is not None:
-            transform[:3, 3] = (start + end) / 2
-            mesh.apply_transform(transform)
+        if transform is None:
+            transform = np.eye(4)
+        transform[:3, 3] = (start + end) / 2
+        mesh.apply_transform(transform)
         scene.add_geometry(mesh, geom_name=f"connection-{index}", node_name=f"connection-{index}")
         connection_meshes += 1
 
