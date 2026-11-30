@@ -1,6 +1,6 @@
 # ADVERSE release readiness record
 
-**Release posture:** Deployed beta / controlled testing. Phases 4–10 are implemented and deployed; the latest automated release checks are green. A broad public launch is **not** cleared because the production backup/restore drill, live alert-email delivery, full resilience exercise, Atlas network restriction, and independent security review still require owner-controlled configuration or external verification.
+**Release posture:** Deployed beta / controlled testing. Phases 4–10 are implemented and deployed; the latest automated release checks are green. A broad public launch is **not** cleared because durable off-site backup retention, live alert-email delivery, a full resilience exercise, safe Atlas network restriction, and an independent security review still require owner-controlled configuration or external verification. The encrypted production backup and isolated local restore drill passed on 2026-11-30.
 
 **Record updated:** 2026-11-21  
 **Repository:** https://github.com/Ad3n1x/ADVERSE  
@@ -57,8 +57,8 @@ These automated checks provide evidence for the tested code paths. They are not 
 | Deployment and health | **Passed** | Continue reviewing Render events/logs and readiness after changes |
 | Phase 4–10 functionality | **Implemented; latest checks passed** | Keep the same tests green on future commits and test with representative real research workspaces |
 | Authorization coverage | **Expanded; automated tests passed** | Independent review of every private resource family, tenant boundary, admin path and direct-object reference |
-| MongoDB backup | **Authenticated-encryption workflow and local tests added; production run still unverified** | Workflow now uses streaming AES-256-GCM with authenticated metadata and a separate isolated restore job. Repository owner must add the protected secrets `MONGODB_BACKUP_URI` and `BACKUP_ENCRYPTION_PASSPHRASE`, set Actions variable `ADVERSE_BACKUP_ENABLED=true`, confirm the target cluster, and run the workflow |
-| Restore and off-site recovery | **Not verified** | Complete an isolated restore drill, verify representative collections/records, and establish an independent protected backup destination. A temporary GitHub Actions artifact (up to 90 days) is not a durable off-site backup |
+| MongoDB backup | **Passed — 2026-11-30** | GitHub Actions run [46524624402](https://github.com/Ad3n1x/ADVERSE/actions/runs/46524624402) completed successfully. Both the production dump/encryption/artifact job and the isolated MongoDB restore/collection-and-document verification job passed. The encrypted artifact is 7,298,578 bytes and is retained until 2027-02-28. |
+| Restore and off-site recovery | **Isolated restore passed; durable off-site recovery remains open** | The 2026-11-30 workflow restored the encrypted archive into a temporary MongoDB 8.0 service, verified collections and documents, and cleaned up the temporary database. Establish and test a separate protected off-site backup destination; the GitHub artifact expires after 90 days and is not a durable independent backup service. |
 | Brevo alert email | **Provider-acceptance tracking added; live inbox delivery not verified** | The UI now distinguishes Brevo API acceptance from recipient delivery and stores the provider message ID. Configure production sender/recipient settings, trigger a real archive-change alert, and confirm delivery at an approved inbox |
 | Scheduled monitoring | **Workflow configured; continuing reliability not certified** | Confirm current scheduled workflow runs and delivery outcomes over time, including failure and retry handling |
 | Operational resilience | **Partial / not completed** | Run controlled provider-timeout, rate-limit, database-disconnect, process-restart and recovery tests; document impact and recovery results |
@@ -122,3 +122,11 @@ The Render service-to-service credentials have been configured with a newly rota
 - **Operational resilience:** controlled timeout, provider rate-limit, database disconnect, process restart, and recovery exercises still need recorded results.
 
 The release posture remains **deployed beta / controlled testing** until those external gates have evidence. Passing source tests and successful Render deployments do not close them.
+
+
+## 2026-11-30 verified operations update
+
+- **Encrypted database backup + isolated restore:** [GitHub Actions run 46524624402](https://github.com/Ad3n1x/ADVERSE/actions/runs/46524624402) completed with `success`. The backup job created the encrypted production database archive and uploaded artifact `adverse-mongodb-encrypted-backup-46524624402` (7,298,578 bytes; expires 2027-02-28). The restore-test job decrypted it, restored into an ephemeral MongoDB 8.0 service under a unique test database name, verified non-empty collections and documents, then dropped the temporary database. This closes the production backup execution and isolated restore gate for this run; it does not close durable off-site retention.
+- **Scheduled monitoring:** the scheduled monitoring workflow completed successfully on 2026-11-30 at 13:19 UTC ([run 46427249764](https://github.com/Ad3n1x/ADVERSE/actions/runs/46427249764)); the production monitor also completed successfully at 11:42 UTC ([run 46411786775](https://github.com/Ad3n1x/ADVERSE/actions/runs/46411786775)). These are successful scheduled executions, not proof of inbox delivery.
+- **Render API:** the latest API deployment `dep-dc6vc4h5efls73cevc40` completed successfully at 2026-11-30 22:19 UTC. Startup logs show the API syntax check passed for all 119 JavaScript source files, MongoDB connected, and the service became live.
+- **Still open:** durable off-site backup destination; real Brevo archive-change email receipt; Atlas allowlist tightening after stable Render egress and the production database mapping are confirmed; independent security review; and controlled resilience exercises. Do not change the Atlas allowlist blindly: the inspected Atlas project currently contains `0.0.0.0/0`, while the inspected Render API and Python services do not expose a confirmed static egress address.
