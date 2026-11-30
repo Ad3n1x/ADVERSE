@@ -12,7 +12,7 @@ from .engines.spatial_layout import build_spatial_layout
 from .engines.research_analysis import analyze_research
 
 app = FastAPI(
-    title="ADVERSE 3D service",
+    title="ADVERSE Python intelligence service",
     docs_url=None,
     redoc_url=None,
 )
@@ -48,7 +48,7 @@ class ResearchAnalysisRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "adverse-intelligence-3d"}
+    return {"ok": True, "service": "adverse-python-intelligence"}
 
 
 @app.post("/v1/layout")
@@ -58,7 +58,7 @@ def create_layout(
 ):
     expected_key = os.getenv("ADVERSE_ENGINE_KEY", "")
     if not expected_key:
-        raise HTTPException(status_code=503, detail="3D service key is not configured.")
+        raise HTTPException(status_code=503, detail="Python service key is not configured.")
     if not engine_key or not hmac.compare_digest(engine_key, expected_key):
         raise HTTPException(status_code=401, detail="Not allowed.")
 
