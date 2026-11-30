@@ -13,8 +13,10 @@ import WorkspaceAccessDocuments from './WorkspaceAccessDocuments';
 import ExperienceSourceTimeline from './ExperienceSourceTimeline';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
+import '../public-search/research-direction.css';
 
 const GeospatialIntelligencePanel = lazy(() => import('../geospatial/GeospatialIntelligencePanel'));
+const ResearchScene3D = lazy(() => import('../public-search/ResearchScene3D'));
 
 type IntentKind = 'research' | 'plan' | 'compare' | 'create' | 'explore';
 type SavedIntent = { id: string; intent: string; kind: IntentKind; createdAt: number };
@@ -791,9 +793,9 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
       </header>
 
       <section className="experience-hero">
-        <div className="experience-kicker"><Sparkles size={14} /> THE INTERNET, ARRANGED AROUND YOUR INTENT</div>
+        <div className="experience-kicker"><Sparkles size={14} /> START WITH WHAT YOU NEED</div>
         <h1>Stop searching for pages.<br /><span>Start with what you want to do.</span></h1>
-        <p className="experience-lede">Tell ADVERSE what you are trying to accomplish. Your workspace should form around the task — not the other way around.</p>
+        <p className="experience-lede">Tell ADVERSE what you need. It will help find useful information, organize the results and show you what to do next.</p>
 
         <form className="experience-intent-form" onSubmit={submit}>
           <div className="experience-input-icon"><Compass size={20} /></div>
@@ -802,13 +804,20 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
             id="adverse-intent"
             value={intent}
             onChange={event => setIntent(event.target.value)}
-            placeholder="Tell ADVERSE what you need to accomplish…"
+            placeholder="Tell ADVERSE what you need help with…"
             maxLength={500}
           />
           {intent && <button className="experience-clear" type="button" aria-label="Clear intent" onClick={() => setIntent('')}><X size={16} /></button>}
-          <button className="experience-submit" type="submit" disabled={!intent.trim()}>Start investigation <ArrowRight size={16} /></button>
+          <button className="experience-submit" type="submit" disabled={!intent.trim()}>Start <ArrowRight size={16} /></button>
         </form>
-        <div className="experience-input-foot"><span><Search size={12} /> Start with an outcome, question, or task</span><span>Up to 500 characters</span></div>
+        <div className="experience-input-foot"><span><Search size={12} /> Ask a question or tell us what you need.</span><span>Up to 500 characters</span></div>
+
+        {!showDetails && <section className="experience-hero-scene" aria-label="Interactive 3D preview of connected research">
+          <div className="experience-hero-scene-heading"><strong>Explore ADVERSE in 3D</strong><span>Move the map to see how sources and ideas connect.</span></div>
+          <Suspense fallback={<div className="experience-constellation-loading">Loading the 3D view…</div>}>
+            <ResearchScene3D />
+          </Suspense>
+        </section>}
 
         {!showDetails ? (
           <>
@@ -841,27 +850,27 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
         ) : (
           <section className="experience-workspace" aria-live="polite">
             <div className="experience-workspace-head">
-              <div><span className="experience-section-label"><i /> WORKSPACE FOR YOUR INTENT</span><h2>{workspace.title}</h2></div>
+              <div><span className="experience-section-label"><i /> YOUR WORKSPACE</span><h2>{workspace.title}</h2></div>
               <button type="button" className="experience-reset" onClick={() => { setShowDetails(false); setActiveIntent(''); setActiveWorkspaceId(''); setIntent(''); setSources([]); setClaims([]); setSourceNotes({}); setSourceReviewFilter('all'); setResolveError(''); setSourceCoverage(''); setResolvedPlan(null); setPlannerMode('deterministic'); setResearchJob(null); setJobControlNotice(''); setShowGeospatial(false); }}><Plus size={14} /> New intent</button>
             </div>
             <p className="experience-intent-echo">“{activeIntent}”</p>
             <div className="experience-intent-blueprint">
               <div className="experience-blueprint-item">
-                <span>DETECTED FOCUS</span>
+                <span>MAIN TOPIC</span>
                 <strong>{plan.focus}</strong>
               </div>
               <div className="experience-blueprint-item">
-                <span>EXPECTED OUTCOME</span>
+                <span>WHAT YOU'LL GET</span>
                 <strong>{plan.outcome}</strong>
               </div>
               {plan.constraints.length > 0 && <div className="experience-blueprint-item experience-blueprint-wide">
-                <span>REQUESTED CONSTRAINTS</span>
+                <span>YOUR REQUIREMENTS</span>
                 <div className="experience-constraint-list">{plan.constraints.map(item => <span key={item}>{item}</span>)}</div>
               </div>}
             </div>
-            <div className="experience-planner-mode"><span>INTENT PLANNER</span><strong>{plannerMode === 'ai' ? (plan.providerLabel || 'Groq / Gemini semantic planner') : 'Local semantic planner'}</strong></div>
+            <div className="experience-planner-mode"><span>PLAN BUILDER</span><strong>{plannerMode === 'ai' ? (plan.providerLabel || 'Groq / Gemini semantic planner') : 'Local semantic planner'}</strong></div>
             {plan.researchTasks && plan.researchTasks.length > 0 && <section className="experience-outcome-task-panel" aria-label="Investigation tasks">
-              <div className="experience-outcome-task-heading"><span>OUTCOME-DRIVEN INVESTIGATION</span><strong>{plan.institution?.name || plan.semanticType || 'Research plan'}{plan.programme ? ' · ' + plan.programme : ''}{plan.geography ? ' · ' + plan.geography : ''}</strong></div>
+              <div className="experience-outcome-task-heading"><span>RESEARCH PLAN</span><strong>{plan.institution?.name || plan.semanticType || 'Research plan'}{plan.programme ? ' · ' + plan.programme : ''}{plan.geography ? ' · ' + plan.geography : ''}</strong></div>
               <p>{plan.expectedOutcome || plan.outcome}</p>
               <ol>{plan.researchTasks.map((task, index) => <li key={task.id}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{task.label}</strong><small>{task.required === false ? 'Supporting task' : 'Required to answer the request'}</small></div></li>)}</ol>
             </section>}
@@ -869,13 +878,13 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
             <p className="experience-workspace-description">{workspace.description}</p>
             <section className="experience-journey" aria-labelledby="experience-journey-title" aria-live="polite">
               <div className="experience-journey-heading">
-                <div><span className="experience-section-label">YOUR INVESTIGATION</span><h3 id="experience-journey-title">Progress at a glance</h3></div>
+                <div><span className="experience-section-label">YOUR PROGRESS</span><h3 id="experience-journey-title">Progress at a glance</h3></div>
                 <span className="experience-journey-state">{researchJob?.status === 'completed' ? (reviewCounts.unreviewed > 0 ? 'Discovery saved · review pending' : 'Discovery saved · ready for synthesis') : researchJob?.status === 'paused' ? 'Paused' : researchJob?.status === 'failed' ? 'Needs attention' : isResolving ? 'Working on your request' : resolveError ? 'Needs attention' : sources.length ? 'Discovery complete · review pending' : 'Ready to begin'}</span>
               </div>
               {researchJob && <div className="experience-job-progress">
                 <div className="experience-job-progress-label"><span>{researchJob.stage === 'queued' ? 'Waiting for a research worker' : researchJob.stage === 'completed' ? 'Research saved to workspace' : researchJob.stage === 'failed' ? 'Research stopped' : researchJob.stage === 'paused' ? 'Research paused' : 'ADVERSE · ' + researchJob.stage}</span><strong>{researchJob.progress}%</strong></div>
                 <div className="experience-job-progress-track"><span style={{ width: researchJob.progress + '%' }} /></div>
-                <small>{researchJob.successfulSearches} successful provider searches · {researchJob.sourceCount} source candidates saved · {researchJob.attempts || 0} attempt(s)</small>
+                <small>{researchJob.successfulSearches} successful provider searches · {researchJob.sourceCount} sources saved · {researchJob.attempts || 0} attempt(s)</small>
               </div>}
               {researchJob && <div className="experience-job-controls">
                 {['queued', 'running'].includes(researchJob.status) && <button type="button" onClick={() => void controlResearchJob('pause')}>Pause research</button>}
@@ -891,17 +900,17 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
                 </li>
                 <li className={isResolving ? 'is-active' : resolveError ? 'is-error' : sources.length ? 'is-complete' : 'is-pending'}>
                   <span className="experience-journey-marker">2</span>
-                  <div><strong>Discover public sources</strong><small>{researchJob ? researchJob.stage + ' · ' + researchJob.progress + '% complete' : isResolving ? 'Searching connected public providers…' : resolveError ? 'Search needs another attempt' : sources.length ? sources.length + ' source candidates collected' : 'Waiting to search'}</small></div>
+                  <div><strong>Find useful sources</strong><small>{researchJob ? researchJob.stage + ' · ' + researchJob.progress + '% complete' : isResolving ? 'Searching connected public providers…' : resolveError ? 'Search needs another attempt' : sources.length ? sources.length + ' sources found' : 'Waiting to search'}</small></div>
                   <span className="experience-journey-status">{isResolving ? 'IN PROGRESS' : resolveError ? 'RETRY' : sources.length ? 'DONE' : 'NEXT'}</span>
                 </li>
                 <li className={sources.length && reviewCounts.unreviewed === 0 ? 'is-complete' : sources.length ? 'is-active' : 'is-pending'}>
                   <span className="experience-journey-marker">3</span>
-                  <div><strong>Review and organize evidence</strong><small>{sources.length ? reviewCounts.unreviewed + ' still need review · ' + reviewCounts.useful + ' marked useful' : 'Source review begins when results arrive'}</small></div>
+                  <div><strong>Review your sources</strong><small>{sources.length ? reviewCounts.unreviewed + ' still need review · ' + reviewCounts.useful + ' marked useful' : 'Source review begins when results arrive'}</small></div>
                   <span className="experience-journey-status">{sources.length ? reviewCounts.unreviewed ? 'REVIEW' : 'DONE' : 'LOCKED'}</span>
                 </li>
                 <li className={claims.length > 0 ? 'is-active' : 'is-pending'}>
                   <span className="experience-journey-marker">4</span>
-                  <div><strong>Build a cited research brief</strong><small>{claims.length ? claims.length + ' claim record(s) available to include' : 'Prepare the outcome from reviewed sources and linked evidence'}</small></div>
+                  <div><strong>Create a report</strong><small>{claims.length ? claims.length + ' claim record(s) available to include' : 'Prepare the outcome from reviewed sources and linked evidence'}</small></div>
                   <span className="experience-journey-status">{claims.length ? 'READY' : 'NEXT'}</span>
                 </li>
               </ol>
@@ -919,12 +928,12 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
               </div>
             </div>
             </details>
-            <details className="experience-progress-details"><summary>Research coverage and source quality</summary><ExperienceCoveragePanel sources={sources} /></details>
-            <details className="experience-progress-details"><summary><Globe2 size={14} /> Geospatial intelligence and 3D tools</summary>
+            <details className="experience-progress-details"><summary>How useful are the sources?</summary><ExperienceCoveragePanel sources={sources} /></details>
+            <details className="experience-progress-details"><summary><Globe2 size={14} /> 3D globe and world events</summary>
             <section className="experience-geospatial-launch" aria-labelledby="experience-geospatial-title">
               <div>
-                <span className="experience-section-label"><Globe2 size={13} /> PUBLIC-EVENT GEOSPATIAL INTELLIGENCE</span>
-                <h3 id="experience-geospatial-title">Explore the public world in 3D</h3>
+                <span className="experience-section-label"><Globe2 size={13} /> WORLD EVENTS</span>
+                <h3 id="experience-geospatial-title">Explore world events in 3D</h3>
                 <p>View attributed USGS earthquake and NASA natural-event observations on a 3D globe. Locations may be approximate; this is not personal-location tracking.</p>
               </div>
               <button type="button" className="experience-extension-primary" aria-expanded={showGeospatial} aria-controls="experience-geospatial-view" onClick={() => setShowGeospatial(value => !value)}>
@@ -945,10 +954,10 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
             </details>}
             <section className="experience-live-sources" aria-live="polite">
               <div className="experience-live-sources-head">
-                <span className="experience-section-label"><i /> LIVE PUBLIC DISCOVERY</span>
+                <span className="experience-section-label"><i /> SEARCH RESULTS</span>
                 <span>{isResolving ? 'Searching public sources…' : sources.length ? `${sources.length} sources · ${sourceSyncStatus === 'saved' ? 'workspace synced' : sourceSyncStatus === 'local' ? 'local session' : 'results ready'}` : 'Source discovery'}</span>
               </div>
-              {isResolving && <div className="experience-source-loading"><span /> Querying available public search providers and checking result metadata.</div>}
+              {isResolving && <div className="experience-source-loading"><span /> Searching the web and checking the results.</div>}
               {!isResolving && resolveError && <p className="experience-source-error">{resolveError}</p>}
               {!isResolving && sources.length > 0 && <ExperienceConstellation intent={activeIntent} sources={sources} claims={claims} />}
               {!isResolving && sources.length > 0 && <>
