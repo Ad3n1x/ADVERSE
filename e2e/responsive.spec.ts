@@ -20,7 +20,7 @@ test.describe('ADVERSE public landing responsive experience', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /find the right source/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /research tools, not just search results/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /more than a list of links/i })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
