@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .engines.scene_geometry import build_scene_geometry
 from .engines.spatial_layout import build_spatial_layout
+from .engines.research_analysis import analyze_research
 
 app = FastAPI(
     title="ADVERSE 3D service",
@@ -30,6 +31,19 @@ class GraphConnection(BaseModel):
 class LayoutRequest(BaseModel):
     nodes: list[GraphItem] = Field(min_length=1, max_length=160)
     links: list[GraphConnection] = Field(default_factory=list, max_length=500)
+
+class ResearchSource(BaseModel):
+    id: str = Field(min_length=1, max_length=2048)
+    url: str = Field(min_length=1, max_length=2048)
+    title: str = Field(default="", max_length=500)
+    excerpt: str = Field(default="", max_length=2000)
+    publisher: str = Field(default="", max_length=240)
+    publishedAt: str | None = Field(default=None, max_length=40)
+
+
+class ResearchAnalysisRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=500)
+    sources: list[ResearchSource] = Field(min_length=1, max_length=24)
 
 
 @app.get("/health")
@@ -61,3 +75,17 @@ def create_layout(
         "scene": scene,
         "message": "3D positions created.",
     }
+
+@app.post("/v1/analyze")
+def analyze_sources(
+    payload: ResearchAnalysisRequest,
+    engine_key: Annotated[str | None, Header(alias="X-ADVERSE-ENGINE-KEY")] = None,
+):
+    expected_key = os.getenv("ADVERSE_ENGINE_KEY", "")
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="3D service key is not configured.")
+    if not engine_key or not hmac.compare_digest(engine_key, expected_key):
+        raise HTTPException(status_code=401, detail="Not allowed.")
+
+    sources = [item.model_dump() for item in payload.sources]
+    return analyze_research(payload.query, sources)
