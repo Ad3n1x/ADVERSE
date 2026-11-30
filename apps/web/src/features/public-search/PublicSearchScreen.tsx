@@ -5,25 +5,25 @@ import './research-direction.css';
 type Props = { onSignIn: () => void; onCreateAccount: () => void };
 
 const capabilities = [
-  { icon: BrainCircuit, title: 'Autonomous research', text: 'Turn a research question into a multi-step investigation. ADVERSE can plan searches, pursue useful leads and keep the work organized.' },
-  { icon: FileSearch, title: 'Evidence collection', text: 'Save source pages, excerpts and provenance in an investigation collection so findings stay connected to where they came from.' },
-  { icon: Network, title: 'Entity & relationship mapping', text: 'Build an interactive graph of entities, saved sources and recorded relationships to explore how pieces of information connect.' },
-  { icon: GitBranch, title: 'Source comparison', text: 'Compare saved material, map similar claims and surface research gaps. Similarity is a lead for review, not proof that a claim is true.' },
-  { icon: Clock3, title: 'Historical research', text: 'Explore archived webpage captures, compare snapshots and reconstruct the evidence recorded in a collection at a chosen time.' },
-  { icon: Radar, title: 'Monitoring & specialist tools', text: 'Use the workspace’s monitoring and cyber-intelligence panels for supported public-data research and follow-up.' }
+  { icon: BrainCircuit, title: 'Research help', text: 'Turn a research question into a multi-step investigation. ADVERSE can plan searches, pursue useful leads and keep the work organized.' },
+  { icon: FileSearch, title: 'Save useful sources', text: 'Save source pages, excerpts and provenance in an investigation collection so findings stay connected to where they came from.' },
+  { icon: Network, title: 'See how things connect', text: 'See an interactive 3D map of people, groups, sources and the links between them.' },
+  { icon: GitBranch, title: 'Compare sources', text: 'Compare saved material, map similar claims and surface research gaps. Similarity is a lead for review, not proof that a claim is true.' },
+  { icon: Clock3, title: 'Look at older webpages', text: 'Explore archived webpage captures, compare snapshots and reconstruct the evidence recorded in a collection at a chosen time.' },
+  { icon: Radar, title: 'Track changes', text: 'Use the workspace’s monitoring and cyber-intelligence panels for supported public-data research and follow-up.' }
 ];
 
 export default function PublicSearchScreen({ onSignIn, onCreateAccount }: Props) {
  return <main className="adverse-landing">
   <header className="landing-nav">
-   <a className="landing-brand" href="/" aria-label="ADVERSE home"><span className="landing-mark"><Fingerprint size={21}/></span><span>ADVERSE<small>INTELLIGENCE WORKSPACE</small></span></a>
+   <a className="landing-brand" href="/" aria-label="ADVERSE home"><span className="landing-mark"><Fingerprint size={21}/></span><span>ADVERSE<small>RESEARCH WORKSPACE</small></span></a>
    <nav aria-label="Main navigation"><a href="#capabilities">Capabilities</a><a href="#workflow">How it works</a><button className="landing-nav-login" onClick={onSignIn}>Sign in <ArrowRight size={15}/></button></nav>
   </header>
   <section className="landing-hero">
    <div className="landing-hero-copy">
-    <span className="landing-kicker"><span className="landing-live-dot"/> AUTONOMOUS INTELLIGENCE RESEARCH</span>
+    <span className="landing-kicker"><span className="landing-live-dot"/> SEARCH AND RESEARCH IN ONE PLACE</span>
     <h1>Find the right source.<br/><em>Follow the evidence.</em></h1>
-    <p className="landing-lede">ADVERSE helps you discover useful public webpages, check where links lead, follow related research paths, and organize source-backed evidence in one intelligence workspace.</p>
+    <p className="landing-lede">ADVERSE helps you find useful websites, check where information comes from, explore related topics, and keep your research in one place.</p>
     <div className="landing-actions"><button className="landing-primary" onClick={onCreateAccount}>Create your workspace <ArrowRight size={17}/></button><button className="landing-secondary" onClick={onSignIn}>Sign in</button></div>
     <p className="landing-access-note"><ShieldCheck size={14}/> The investigation tools are inside the secure workspace after you sign in.</p>
    </div>
@@ -36,11 +36,11 @@ export default function PublicSearchScreen({ onSignIn, onCreateAccount }: Props)
   </section>
   <section className="landing-proof-strip" aria-label="Product principles"><div><Sparkles size={17}/><span><b>Agent-assisted</b><small>Multi-step research workflows</small></span></div><div><BookOpen size={17}/><span><b>Source-backed</b><small>Keep evidence attached to findings</small></span></div><div><ShieldCheck size={17}/><span><b>Human-reviewed</b><small>Inspect sources and limitations</small></span></div></section>
   <section className="landing-capabilities" id="capabilities">
-   <div className="landing-section-heading"><span className="landing-kicker">INSIDE THE WORKSPACE</span><h2>Research tools, not just search results.</h2><p>These are the core capabilities you can access after creating an account or signing in.</p></div>
+   <div className="landing-section-heading"><span className="landing-kicker">INSIDE THE WORKSPACE</span><h2>More than a list of links.</h2><p>These are the core capabilities you can access after creating an account or signing in.</p></div>
    <div className="landing-capability-grid">{capabilities.map(({icon:Icon,title,text})=><article className="landing-capability" key={title}><span className="landing-capability-icon"><Icon size={19}/></span><h3>{title}</h3><p>{text}</p><span className="landing-access-tag"><ShieldCheck size={12}/> Available after sign in</span></article>)}</div>
   </section>
-  <section className="landing-workflow" id="workflow"><div><span className="landing-kicker">A CLEAR WORKFLOW</span><h2>From a question to an organized investigation.</h2><p>Start with a question, let the research workflow gather material, then inspect and organize what the sources actually support.</p><button className="landing-primary" onClick={onCreateAccount}>Enter ADVERSE <ArrowRight size={16}/></button></div><ol><li><b>01</b><span><strong>Start an investigation</strong><small>Define the question and create a research collection.</small></span></li><li><b>02</b><span><strong>Research and gather sources</strong><small>Run supported searches and save relevant public evidence.</small></span></li><li><b>03</b><span><strong>Review connections and gaps</strong><small>Explore relationships, compare sources and inspect limitations.</small></span></li><li><b>04</b><span><strong>Export your findings</strong><small>Turn organized research into a structured report.</small></span></li></ol></section>
-  <section className="landing-boundaries"><ShieldCheck size={19}/><div><b>Evidence first. Conclusions are yours to verify.</b><p>ADVERSE supports research; it does not guarantee that sources are accurate, that every lead is found, or that AI-generated analysis is correct. Verify important claims against original sources. Use it for lawful research involving public information, not private surveillance or unauthorized access.</p></div></section>
-  <footer className="landing-footer"><a className="landing-brand" href="/"><span className="landing-mark"><Fingerprint size={18}/></span><span>ADVERSE<small>INTELLIGENCE WORKSPACE</small></span></a><span>Built by <a href="https://github.com/Ad3n1x" target="_blank" rel="noreferrer">AD3N1X</a></span></footer>
+  <section className="landing-workflow" id="workflow"><div><span className="landing-kicker">A CLEAR WORKFLOW</span><h2>From a question to clear results.</h2><p>Start with a question, let the research workflow gather material, then inspect and organize what the sources actually support.</p><button className="landing-primary" onClick={onCreateAccount}>Enter ADVERSE <ArrowRight size={16}/></button></div><ol><li><b>01</b><span><strong>Start an investigation</strong><small>Define the question and create a research collection.</small></span></li><li><b>02</b><span><strong>Research and gather sources</strong><small>Run supported searches and save relevant public evidence.</small></span></li><li><b>03</b><span><strong>See how information connects</strong><small>Explore relationships, compare sources and inspect limitations.</small></span></li><li><b>04</b><span><strong>Export your findings</strong><small>Turn organized research into a structured report.</small></span></li></ol></section>
+  <section className="landing-boundaries"><ShieldCheck size={19}/><div><b>Check the sources before you trust the results.</b><p>ADVERSE supports research; it does not guarantee that sources are accurate, that every lead is found, or that AI-generated analysis is correct. Verify important claims against original sources. Use it for lawful research involving public information, not private surveillance or unauthorized access.</p></div></section>
+  <footer className="landing-footer"><a className="landing-brand" href="/"><span className="landing-mark"><Fingerprint size={18}/></span><span>ADVERSE<small>RESEARCH WORKSPACE</small></span></a><span>Built by <a href="https://github.com/Ad3n1x" target="_blank" rel="noreferrer">AD3N1X</a></span></footer>
  </main>;
 }
