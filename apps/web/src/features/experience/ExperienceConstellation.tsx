@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
+import { request } from '../../lib/api';
 
 type NodeKind = 'intent' | 'source' | 'alternative' | 'claim';
 type SourceNode = {
@@ -9,6 +10,9 @@ type SourceNode = {
   group: NodeKind;
   url?: string;
   assessment?: string;
+  x?: number;
+  y?: number;
+  z?: number;
 };
 type SourceLink = {
   source: string;
@@ -16,6 +20,7 @@ type SourceLink = {
   role: 'discovery' | 'supports' | 'challenges' | 'context' | 'alternative';
 };
 type SourceGraph = { nodes: SourceNode[]; links: SourceLink[] };
+type LayoutPosition = { x: number; y: number; z: number };
 type Props = { intent: string; sources: ExperienceSource[]; claims?: ExperienceClaim[] };
 
 const ForceGraph3D = lazy(() => import('react-force-graph-3d'));
@@ -38,6 +43,8 @@ const roleColors: Record<SourceLink['role'], string> = {
 export default function ExperienceConstellation({ intent, sources, claims = [] }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [width, setWidth] = useState(900);
+  const [layoutPositions, setLayoutPositions] = useState<Record<string, LayoutPosition>>({});
+  const [layoutStatus, setLayoutStatus] = useState<'loading' | 'python' | 'fallback'>('loading');
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
@@ -56,7 +63,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
     };
   }, []);
 
-  const graphData = useMemo<SourceGraph>(() => {
+  const baseGraphData = useMemo<SourceGraph>(() => {
     const nodes: SourceNode[] = [{ id: 'intent', name: intent, color: palette.intent, group: 'intent' }];
     const links: SourceLink[] = [];
     const sourceIds = new Map<string, string>();
@@ -78,9 +85,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
       if (!source.alternativeFor) continue;
       const alternativeId = sourceIds.get(source.url);
       const originalId = sourceIds.get(source.alternativeFor);
-      if (alternativeId && originalId) {
-        links.push({ source: alternativeId, target: originalId, role: 'alternative' });
-      }
+      if (alternativeId && originalId) links.push({ source: alternativeId, target: originalId, role: 'alternative' });
     }
 
     for (const [index, claim] of claims.slice(0, 24).entries()) {
@@ -96,11 +101,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
       for (const evidenceLink of claim.evidenceLinks || []) {
         const sourceId = sourceIds.get(evidenceLink.url);
         if (sourceId && ['supports', 'challenges', 'context'].includes(evidenceLink.role)) {
-          links.push({
-            source: id,
-            target: sourceId,
-            role: evidenceLink.role,
-          });
+          links.push({ source: id, target: sourceId, role: evidenceLink.role });
         }
       }
     }
@@ -108,13 +109,51 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
     return { nodes, links };
   }, [intent, sources, claims]);
 
+  useEffect(() => {
+    let active = true;
+    if (!enabled || !baseGraphData.nodes.length) {
+      setLayoutPositions({});
+      setLayoutStatus('fallback');
+      return () => { active = false; };
+    }
+
+    setLayoutStatus('loading');
+    const nodes = baseGraphData.nodes.map(node => ({ id: node.id, kind: node.group }));
+    const links = baseGraphData.links.map(link => ({ source: link.source, target: link.target }));
+    request<{ data: { nodes?: Array<{ id: string; x: number; y: number; z: number }> } }>('/spatial/layout', {
+      method: 'POST',
+      body: JSON.stringify({ nodes, links }),
+    }).then(response => {
+      if (!active) return;
+      const next: Record<string, LayoutPosition> = {};
+      for (const item of response.data?.nodes || []) {
+        if (item && Number.isFinite(item.x) && Number.isFinite(item.y) && Number.isFinite(item.z)) {
+          next[item.id] = { x: item.x, y: item.y, z: item.z };
+        }
+      }
+      setLayoutPositions(next);
+      setLayoutStatus(Object.keys(next).length ? 'python' : 'fallback');
+    }).catch(() => {
+      if (!active) return;
+      setLayoutPositions({});
+      setLayoutStatus('fallback');
+    });
+
+    return () => { active = false; };
+  }, [enabled, baseGraphData]);
+
+  const graphData = useMemo<SourceGraph>(() => ({
+    nodes: baseGraphData.nodes.map(node => ({ ...node, ...(layoutPositions[node.id] || {}) })),
+    links: baseGraphData.links.map(link => ({ ...link })),
+  }), [baseGraphData, layoutPositions]);
+
   if (!enabled || sources.length === 0) return null;
 
   return (
     <div className="experience-constellation">
       <div className="experience-constellation-heading">
         <span>3D SOURCE MAP</span>
-        <span>{sources.length} sources · {claims.length} notes to review</span>
+        <span>{sources.length} sources · {claims.length} notes to review · {layoutStatus === 'python' ? 'PYTHON LAYOUT' : layoutStatus === 'loading' ? 'ARRANGING' : 'LOCAL LAYOUT'}</span>
       </div>
       <div className="experience-constellation-canvas">
         <Suspense fallback={<div className="experience-constellation-loading">Loading the 3D map…</div>}>
@@ -157,7 +196,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
         </Suspense>
       </div>
       <p className="experience-constellation-note">
-        Move around the 3D map to see how sources and notes connect. The coloured lines show different kinds of links. They are review hints, not proof. On smaller screens, ADVERSE shows the same information as lists.
+        Move around the 3D map to see how sources and notes connect. The server-arranged layout is used when Python Intelligence is available; the local graph layout remains as a fallback. Connections are review hints, not proof. On smaller screens, ADVERSE shows the same information as lists.
       </p>
     </div>
   );
