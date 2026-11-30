@@ -2,6 +2,7 @@ services:
   - type: web
     name: adverse-intelligence
     runtime: python
+    plan: free
     rootDir: apps/intelligence
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -26,7 +27,7 @@ services:
         fromService:
           name: adverse-intelligence
           type: web
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
       - key: INTELLIGENCE_SERVICE_KEY
         fromService:
           name: adverse-intelligence
