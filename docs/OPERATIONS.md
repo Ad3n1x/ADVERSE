@@ -1,6 +1,6 @@
 # ADVERSE production operations runbook
 
-This runbook is for the current deployed beta. It intentionally does not claim a backup, recovery, or security control is complete until it has been verified.
+This runbook is for the deployed beta. It intentionally does not claim a backup, recovery, or security control is complete until it has been verified.
 
 ## 1. Check service health
 
@@ -10,67 +10,85 @@ This runbook is for the current deployed beta. It intentionally does not claim a
 - Render API service: https://dashboard.render.com/web/srv-dbbqbq2fngtc73a716b0
 - GitHub Actions: https://github.com/Ad3n1x/ADVERSE/actions
 
-A healthy liveness response means the process responds. A successful readiness response additionally means required runtime dependencies/configuration passed the readiness checks. Neither proves all third-party search providers are healthy.
+Liveness means the process responds. Readiness additionally checks production database connectivity and session-secret configuration. Neither proves all third-party providers are healthy.
 
 ## 2. Deployment and rollback
 
-1. Check the latest ADVERSE CI run before relying on a new commit.
-2. Confirm the API deployment is marked live in Render and inspect recent events/logs for startup failures or repeated restarts.
-3. Verify `/api/v1/health`, `/api/v1/ready`, and a representative `/api/v1/public-search?q=OpenAI` request.
-4. If a new deployment breaks production, use Render's deployment history to roll back to the last known-good deployment; then open a fix and rerun CI. Do not repeatedly redeploy the same failing commit without investigating the logs.
+1. Check the latest ADVERSE CI run.
+2. Confirm the API deployment is live in Render and inspect recent events/logs for startup failures or repeated restarts.
+3. Verify health, readiness, and a representative public-search request.
+4. If a deployment breaks production, roll back to the last known-good Render deployment and investigate before redeploying.
 
 ## 3. Scheduled jobs
 
 - Archive and cyber-monitoring workflows: `.github/workflows/monitoring-schedule.yml`.
 - Automated discovery workflow: `.github/workflows/adverse-discovery.yml`.
-- Scheduled runs can be delayed by GitHub-hosted scheduling. Review actual run results, not just the presence of a cron expression.
-- Failed protected requests commonly indicate a missing/mismatched secret, unavailable API, or endpoint failure. Keep secret values in GitHub Actions/Render secret stores; compare or rotate them in the provider UIs without copying them into issues or chat.
-- A successful job proves only that specific run succeeded; inspect trends and recent runs before declaring ongoing reliability.
+- Scheduled runs can be delayed. Review actual run results, not just cron configuration.
+- Keep scheduler secrets in GitHub Actions/Render secret stores. Never print or paste secret values into issues or chat.
 
-## 4. MongoDB backup and recovery — required before broad launch
+## 4. MongoDB backup and recovery
 
-A guarded encrypted-backup workflow is available at `.github/workflows/database-backup.yml`. It is deliberately opt-in; it will not connect to a database until the repository owner configures all required settings. It now streams the dump through authenticated AES-256-GCM encryption, authenticates its metadata, and verifies decryption before storing the artifact. Automated tests cover round-trip recovery, wrong passphrases, altered ciphertext, and overwrite protection.
+The guarded workflow is `.github/workflows/database-backup.yml`. It streams the production dump through authenticated AES-256-GCM encryption, verifies decryption, uploads a temporary GitHub Actions artifact, and restores into an isolated MongoDB service.
 
-1. In GitHub repository Settings → Secrets and variables → Actions, add secret `MONGODB_BACKUP_URI` pointing to the confirmed production database (never paste it into chat or commit it).
-2. Add secret `BACKUP_ENCRYPTION_PASSPHRASE` with a strong, unique passphrase. Store that passphrase securely outside GitHub; losing it makes the encrypted archive unrecoverable.
-3. Add repository Actions variable `ADVERSE_BACKUP_ENABLED` with value `true` only after verifying the URI points at the intended production cluster and the database user's privileges are least-privilege.
-4. Run the workflow manually once and confirm the encrypted artifact exists. After that, the workflow runs daily. Artifacts are encrypted and retained for up to 90 days, subject to repository policy.
-5. This GitHub artifact is a temporary recovery copy, **not a durable independent backup service**. Before broad launch, configure a separate protected/off-site backup destination and complete a restore drill into an isolated non-production database.
+### Required GitHub configuration
 
+In repository Settings → Secrets and variables → Actions:
 
+- Secret `MONGODB_BACKUP_URI`: the confirmed production MongoDB URI, stored only as a secret.
+- Secret `BACKUP_ENCRYPTION_PASSPHRASE`: a unique high-entropy passphrase of at least 20 characters. Store a recovery copy separately; losing it makes backups unrecoverable.
+- Variable `ADVERSE_BACKUP_ENABLED=true`: enable only after checking the URI targets the intended production database.
 
-MongoDB connectivity has been observed in production logs, but backup policy and a restore drill have not been verified.
+### Independent off-site copy — selected provider: AWS S3
 
-1. Identify the actual MongoDB provider and production cluster using the provider dashboard, without exposing the connection URI.
-2. Enable an automated backup/snapshot policy appropriate to the provider and data criticality. Confirm retention, region, access controls, and encryption at rest/in transit.
-3. Restrict backup access to the smallest practical set of administrators. Do not upload database dumps to the public repository or ordinary CI logs/artifacts.
-4. Arrange a restore into an isolated, non-production database. Never test restore by overwriting production.
-5. Verify restored collections and representative records, document the recovery point/time, and record the steps needed to reconnect a test deployment.
-6. Record the provider, retention policy, last successful backup, and restore-drill date in an internal operations record. Do not mark the release gate passed before this drill succeeds.
+The workflow now supports an independent S3 copy through GitHub OIDC, avoiding long-lived AWS access keys.
 
-## 5. Incident triage
+1. Create a dedicated private S3 bucket in an AWS account separate from the GitHub account. Block all public access.
+2. Enable bucket versioning and default encryption. Configure an S3 lifecycle policy for the retention period required by the business (recommended starting point: retain daily recovery points for 30 days and monthly recovery points for 12 months; confirm this meets legal/operational requirements before applying).
+3. Create a dedicated IAM role trusted only by GitHub's OIDC provider for repository `Ad3n1x/ADVERSE` and branch `main`. Restrict its S3 permissions to `s3:PutObject` and `s3:GetObject` for the backup prefix, plus the minimum bucket-list/head permissions needed. Do not grant broad account administration.
+4. Add repository secret `AWS_BACKUP_ROLE_ARN` containing that role ARN.
+5. Add repository variables `ADVERSE_BACKUP_S3_BUCKET` (bucket name), `ADVERSE_BACKUP_AWS_REGION` (bucket region), and `ADVERSE_S3_BACKUP_ENABLED=true`.
+6. Run the backup workflow manually. Confirm the S3 upload and object metadata verification both pass, then perform a separate restore using the S3 object in an isolated database. The workflow continues to keep a 90-day GitHub artifact as a secondary copy.
+7. Keep the encryption passphrase outside both the bucket and the same GitHub account. S3 server-side encryption is additional protection, not a replacement for the archive's client-side encryption.
 
-- **API unavailable:** inspect Render service events and app logs; check deployment status, readiness, and database connection errors.
-- **Search returns few/no results:** inspect public-search response metadata for provider failures and query coverage. Provider outages should degrade gracefully and should not be described as verified results.
-- **Monitoring fails:** inspect the exact scheduled workflow and step that failed, verify the required secret name is present, then compare the stored secret with the matching Render secret by safely rotating both if necessary. Never print values.
-- **Potential SSRF/security report:** preserve a redacted request ID, stop unsafe test traffic, reproduce only in a controlled environment, and follow `SECURITY.md`. URL reachability is not a safety guarantee.
-- **Data loss or suspected exposure:** restrict access, preserve relevant logs, rotate affected credentials, assess notification obligations, and restore only after the cause is understood.
+The S3 integration is implemented but remains **not operationally enabled** until the owner creates the bucket/IAM OIDC role, configures the named GitHub values, and a run verifies the object upload and restore. Do not mark off-site recovery passed before that evidence exists.
 
-## 6. Release gate
+## 5. Brevo alert delivery
 
-ADVERSE should remain a deployed beta until database backup and restore have been demonstrated, ownership/authorization tests cover all private resource families, resilience scenarios are exercised, and an independent security review is completed. Passing CI is necessary but not equivalent to production certification.
+The API sends archive-change alerts through Brevo. Required production settings are `BREVO_API_KEY`, `ALERT_EMAIL_FROM` (or `BREVO_FROM_EMAIL`), and `ALERT_EMAIL_TO`. Store them in Render's secret environment configuration. A successful provider response means accepted by Brevo, not delivered to an inbox. Confirm sender/domain authentication, trigger a real archive-change alert, and verify receipt at the approved recipient mailbox. Record the message ID and delivery status without exposing the API key.
 
-## 7. Python Intelligence service
+## 6. MongoDB Atlas network access
 
-- Render service: `adverse-intelligence-yo4t` at `https://adverse-intelligence-yo4t.onrender.com`.
-- Health endpoint: `/health`.
-- Authenticated analysis endpoint: `POST /v1/analyze`.
-- Authenticated 3D layout endpoint: `POST /v1/layout`.
-- Node API environment variables: `INTELLIGENCE_SERVICE_URL` and `INTELLIGENCE_SERVICE_KEY`.
-- Python environment variable: `ADVERSE_ENGINE_KEY`.
+The inspected Atlas project currently has a broad `0.0.0.0/0` rule. The Render API and Python services are on the free plan and do not expose a confirmed stable outbound IP in their service configuration. Do not replace the rule with guessed IP addresses. Before restricting access, move to a supported static-egress/private-network configuration, map the production URI to this exact Atlas project/cluster, add and verify the new network path, then remove the broad rule during a controlled change with rollback available.
 
-The Node API's `INTELLIGENCE_SERVICE_KEY` and Python's `ADVERSE_ENGINE_KEY` must contain the same high-entropy secret. Keep it only in Render's environment-variable store. Never commit it, add it to a client bundle, or include it in logs. If rotating the key, update both services to the same new value and wait for both deployments to become live before testing.
+## 7. Security review
 
-The research worker sends only public source titles, URLs, short excerpts, publisher names and dates to Python. The spatial endpoint sends graph node and link identifiers. Neither request should include account credentials, session tokens, or private user records.
+Automated checks include CodeQL and the production dependency audit. These passed on commit `9d99108968c4afbc3306490dfed2c9833f4654aa`. Automated checks are not an independent penetration test. Before broad launch, have a reviewer outside the implementation work assess authentication/session handling, authorization and tenant boundaries, SSRF/URL validation, secrets, dependency and deployment configuration, logging, and data retention. Track findings and retest fixes.
 
-Verify the connection with a real research job and a signed-in 3D source-map request. Confirm the Python service logs show successful `POST /v1/analyze` and `POST /v1/layout` responses, and confirm the workspace run history contains a Python review. The local graph layout remains the fallback if Python is asleep or unavailable.
+## 8. Resilience testing
+
+CI now exercises liveness/readiness behavior, unauthenticated route rejection, scheduler credential rejection, database-required scheduler behavior, background provider failure recording, and Python-service timeout/5xx degradation. These are isolated automated fault-path tests. They do not simulate a live production database outage or restart a production instance.
+
+Before broad launch, run a scheduled maintenance-window exercise: verify alerts, temporarily interrupt only a staging database connection, restart a staging API instance, simulate provider 429/5xx/timeouts, confirm retries/fallbacks, restore dependencies, and verify data consistency and recovery time. Never inject faults into the production database or public service without an approved change window and rollback plan.
+
+## 9. Incident triage
+
+- API unavailable: inspect Render events/logs, deployment status, readiness, and database errors.
+- Search returns few/no results: inspect response metadata for provider failures and query coverage.
+- Monitoring fails: inspect the exact workflow step and secret names; rotate matching secrets safely if necessary.
+- Potential SSRF/security report: preserve a redacted request ID, stop unsafe test traffic, reproduce only in a controlled environment, and follow `SECURITY.md`.
+- Data loss or suspected exposure: restrict access, preserve relevant logs, rotate affected credentials, assess notification obligations, and restore only after understanding the cause.
+
+## 10. Release decision
+
+ADVERSE remains a deployed beta / controlled-testing release until durable off-site backup and restore, real Brevo inbox delivery, safe Atlas network restriction, operational resilience exercises, and an independent security review have evidence. Passing CI and successful Render deployments are necessary, not equivalent to production certification.
+
+## 11. Python Intelligence service
+
+- Render service: `adverse-intelligence-yo4t` at https://adverse-intelligence-yo4t.onrender.com
+- Health endpoint: `/health`
+- Authenticated analysis endpoint: `POST /v1/analyze`
+- Authenticated 3D layout endpoint: `POST /v1/layout`
+- Node API environment variables: `INTELLIGENCE_SERVICE_URL` and `INTELLIGENCE_SERVICE_KEY`
+- Python environment variable: `ADVERSE_ENGINE_KEY`
+
+The Node API and Python service keys must match. Keep them only in Render's environment-variable store. The research worker sends bounded public source metadata to Python; the spatial endpoint sends graph identifiers. Neither request should include account credentials, session tokens, or private user records. The local graph layout remains the fallback if Python is unavailable.
