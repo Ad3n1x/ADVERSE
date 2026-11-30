@@ -1,14 +1,17 @@
-# ADVERSE Python 3D service
+# ADVERSE Python intelligence service
 
-This small service arranges research maps in 3D. The website still uses React and Three.js to display the map; Python calculates the positions and builds a matching 3D scene.
+This service helps ADVERSE sort and review research results, and arrange connected items in 3D. The website still uses React and Three.js to display the map; Python calculates the positions and builds a matching 3D scene.
 
 ## What it uses
 
 - **NetworkX + NumPy:** places connected items in a 3D layout.
 - **Trimesh:** builds 3D shapes for items and their connections.
+- **Python research checks:** sort results, flag possible duplicates, find name candidates, and collect statements worth reviewing.
+
+The research checks are suggestions only. A high score does not mean a page or claim is true.
 - **FastAPI:** lets the existing Node.js API request a layout.
 
-The service receives item IDs and connection IDs only. It does not need source text, names, account details, or search history.
+The 3D layout receives item IDs and connection IDs only. The research review receives public page titles, links, short previews and dates. It does not receive account details or private user data.
 
 ## Run it on Windows
 
