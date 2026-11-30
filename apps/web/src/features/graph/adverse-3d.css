@@ -12,3 +12,6 @@
 .adverse-3d-accessible-grid button,.adverse-3d-accessible-grid a{color:#9ed2ff;text-decoration:underline;text-underline-offset:3px;background:transparent;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
 @media(max-width:640px){.adverse-3d-accessible{margin:10px 8px}.adverse-3d-accessible-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.adverse-3d-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.adverse-3d-layout-message{margin:0;padding:9px 16px;border-top:1px solid rgba(132,164,207,.12);color:#a9c9d8;font-size:12px;line-height:1.5}
+.adverse-3d-toolbar button:disabled{opacity:.55;cursor:wait}
