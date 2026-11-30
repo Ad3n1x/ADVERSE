@@ -18,6 +18,9 @@ jobs:
     if: ${{ vars.ADVERSE_BACKUP_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,9 +33,9 @@ jobs:
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
         run: |
           set -euo pipefail
-          test -n "$MONGODB_BACKUP_URI" || { echo "::error::Set repository secret MONGODB_BACKUP_URI to the production MongoDB URI."; exit 1; }
-          test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Set repository secret BACKUP_ENCRYPTION_PASSPHRASE to a strong unique passphrase."; exit 1; }
-          test "${#BACKUP_ENCRYPTION_PASSPHRASE}" -ge 20 || { echo "::error::BACKUP_ENCRYPTION_PASSPHRASE must contain at least 20 characters."; exit 1; }
+          test -n "$MONGODB_BACKUP_URI" || { echo "::error::Set repository secret MONGODB_BACKUP_URI."; exit 1; }
+          test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Set repository secret BACKUP_ENCRYPTION_PASSPHRASE."; exit 1; }
+          test "${#BACKUP_ENCRYPTION_PASSPHRASE}" -ge 20 || { echo "::error::Passphrase must contain at least 20 characters."; exit 1; }
 
       - name: Install MongoDB Database Tools
         run: |
@@ -55,7 +58,7 @@ jobs:
           node apps/api/scripts/backup-crypto.mjs decrypt "$RUNNER_TEMP/adverse-backup.archive.gz.enc" "$RUNNER_TEMP/backup-verification.archive.gz"
           gzip -t "$RUNNER_TEMP/backup-verification.archive.gz"
           rm -f "$RUNNER_TEMP/backup-verification.archive.gz"
-          echo "Encrypted backup archive created and verified without printing secrets."
+          echo "Encrypted backup archive created and verified."
 
       - name: Store encrypted backup artifact
         uses: actions/upload-artifact@v4
@@ -64,6 +67,28 @@ jobs:
           path: ${{ runner.temp }}/adverse-backup.archive.gz.enc
           if-no-files-found: error
           retention-days: 90
+
+      # Optional independent copy to AWS S3 using GitHub OIDC (no long-lived AWS keys).
+      - name: Configure AWS credentials through GitHub OIDC
+        if: ${{ vars.ADVERSE_S3_BACKUP_ENABLED == 'true' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_BACKUP_ROLE_ARN }}
+          aws-region: ${{ vars.ADVERSE_BACKUP_AWS_REGION }}
+
+      - name: Upload encrypted backup to independent S3 storage
+        if: ${{ vars.ADVERSE_S3_BACKUP_ENABLED == 'true' }}
+        env:
+          BACKUP_BUCKET: ${{ vars.ADVERSE_BACKUP_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          test -n "$BACKUP_BUCKET" || { echo "::error::Set ADVERSE_BACKUP_S3_BUCKET."; exit 1; }
+          test -s "$RUNNER_TEMP/adverse-backup.archive.gz.enc"
+          key="adverse/mongodb/$(date -u +%Y/%m/%d)/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.archive.gz.enc"
+          aws s3 cp "$RUNNER_TEMP/adverse-backup.archive.gz.enc" "s3://${BACKUP_BUCKET}/${key}" --sse AES256 --only-show-errors
+          size="$(aws s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" --query ContentLength --output text)"
+          test "$size" -gt 0
+          echo "Independent encrypted S3 copy verified: s3://${BACKUP_BUCKET}/${key} (${size} bytes)."
 
   restore-test:
     name: Restore backup into temporary local MongoDB
@@ -93,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$BACKUP_ENCRYPTION_PASSPHRASE" || { echo "::error::Missing BACKUP_ENCRYPTION_PASSPHRASE."; exit 1; }
-          test "${#BACKUP_ENCRYPTION_PASSPHRASE}" -ge 20 || { echo "::error::BACKUP_ENCRYPTION_PASSPHRASE must contain at least 20 characters."; exit 1; }
+          test "${#BACKUP_ENCRYPTION_PASSPHRASE}" -ge 20 || { echo "::error::Passphrase must contain at least 20 characters."; exit 1; }
 
       - name: Download encrypted backup artifact
         uses: actions/download-artifact@v4
@@ -128,34 +153,19 @@ jobs:
           test_uri = os.environ["MONGODB_RESTORE_TEST_URI"]
           restore_db = os.environ["RESTORE_DB"]
           archive = os.environ["DECRYPTED_ARCHIVE"]
-
-          # This URI points to the temporary MongoDB service created for this job,
-          # never to the production database. The service is discarded after the job.
           client = MongoClient(test_uri, serverSelectionTimeoutMS=15000)
           try:
               client.admin.command("ping")
-              restore_cmd = [
-                  "mongorestore",
-                  f"--uri={test_uri}",
-                  f"--nsFrom=adverse.*",
-                  f"--nsTo={restore_db}.*",
-                  f"--archive={archive}",
-                  "--gzip",
-              ]
-              subprocess.run(restore_cmd, check=True)
-
+              subprocess.run(["mongorestore", f"--uri={test_uri}", "--nsFrom=adverse.*", f"--nsTo={restore_db}.*", f"--archive={archive}", "--gzip"], check=True)
               database = client[restore_db]
               collections = database.list_collection_names()
               if not collections:
-                  raise RuntimeError("Restore completed but the test database contains no collections.")
-
+                  raise RuntimeError("Restore produced no collections.")
               document_count = sum(database[name].count_documents({}) for name in collections)
               if document_count < 1:
-                  raise RuntimeError("Restore completed but no documents were found; refusing to mark recovery test successful.")
-
-              print(f"Restore verification passed: {len(collections)} collections and {document_count} documents recovered in the isolated test database.")
+                  raise RuntimeError("Restore produced no documents.")
+              print(f"Restore verification passed: {len(collections)} collections and {document_count} documents.")
           finally:
-              # Always remove only this run's uniquely named test database.
               try:
                   client.drop_database(restore_db)
                   print("Temporary restore-test database cleanup completed.")
