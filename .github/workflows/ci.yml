@@ -31,6 +31,25 @@ jobs:
       - name: Run API tests
         run: npm test -w @adverse/api
 
+  python-3d:
+    name: Python 3D engine tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python service packages
+        run: pip install -r requirements.txt
+        working-directory: apps/intelligence
+      - name: Check Python files
+        run: python -m compileall -q app
+        working-directory: apps/intelligence
+      - name: Test 3D layout engine
+        run: python -m unittest discover -s tests -v
+        working-directory: apps/intelligence
+
   frontend:
     name: Frontend typecheck and production build
     runs-on: ubuntu-latest
