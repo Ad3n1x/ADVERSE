@@ -178,7 +178,7 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
           links: graphData.links.map((link: any) => ({ source: getId(link.source), target: getId(link.target) }))
         })
       });
-      const positions = new Map(result.data.nodes.map(node => [node.id, node]));
+      const positions = new Map<string, { id: string; x: number; y: number; z: number }>(result.data.nodes.map(node => [node.id, node] as const));
       graphData.nodes.forEach((node: any) => {
         const point = positions.get(String(node.id));
         if (point) Object.assign(node, { x: point.x, y: point.y, z: point.z, fx: point.x, fy: point.y, fz: point.z });
