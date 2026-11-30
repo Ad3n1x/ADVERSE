@@ -56,6 +56,7 @@ const experienceRunSchema = new Schema({
   successfulSearches: { type: Number, min: 0, max: 20, default: 0 },
   providerNames: { type: [String], default: [] },
   coverage: { type: String, default: '', maxlength: 500 },
+  pythonReview: { type: Schema.Types.Mixed, default: null },
   recordedAt: { type: Date, required: true, default: Date.now },
 }, { _id: false });
 

@@ -4,6 +4,7 @@ import { ExperienceResearchJob, ExperienceWorkspace } from '../../models.js';
 import { searchAllPublic } from '../search/global-search.js';
 import { scrapePublicPage, validatePublicUrl } from '../../providers.js';
 import { analyzeEvidenceClaims } from '../../claim-analysis.js';
+import { analyzeSourcesWithPython } from '../python-intelligence.js';
 import { researchJobProgress, researchJobRetryDelayMs, RESEARCH_JOB_LEASE_MS } from './research-job-state.js';
 
 const workerId = (process.env.RENDER_INSTANCE_ID || os.hostname()) + ':' + process.pid + ':' + crypto.randomUUID().slice(0, 8);
@@ -109,7 +110,7 @@ async function checkTopSources(sources) {
   }));
 }
 
-async function saveJobResults(job, sources, live) {
+async function saveJobResults(job, sources, live, pythonReview = null) {
   const workspace = await ExperienceWorkspace.findOne({ ownerId: job.ownerId, workspaceId: job.workspaceId }).lean();
   if (!workspace) throw Object.assign(new Error('The research workspace no longer exists.'), { code: 'WORKSPACE_NOT_FOUND', retryable: false });
   const existing = new Map((workspace.sources || []).map(source => [source.url, source]));
@@ -162,7 +163,13 @@ async function saveJobResults(job, sources, live) {
     sourceCount: mergedSources.length,
     successfulSearches: Number(live.meta?.successfulSearches || 0),
     providerNames: [...new Set(sources.flatMap(source => [...(source.providers || []), ...(source.provider ? [source.provider] : [])]).filter(Boolean))].slice(0, 8),
-    coverage: clean(live.meta?.coverage || 'Bounded public-source discovery; coverage is not exhaustive.', 500),
+    coverage: clean([live.meta?.coverage || 'Bounded public-source discovery; coverage is not exhaustive.', pythonReview?.summary?.shortSummary].filter(Boolean).join(' '), 500),
+    pythonReview: pythonReview ? {
+      summary: pythonReview.summary || null,
+      possibleDuplicates: (pythonReview.possibleDuplicates || []).slice(0, 12),
+      entityCandidates: (pythonReview.entityCandidates || []).slice(0, 16),
+      claimCandidates: (pythonReview.claimCandidates || []).slice(0, 12),
+    } : null,
     recordedAt: new Date(),
   };
   const researchRuns = [...(workspace.researchRuns || []).filter(item => item.runId !== job.jobId), run]
@@ -217,9 +224,17 @@ async function executeJob(job, getUserProviderKeys) {
     if (!checkpoint.matchedCount) return;
   }
   if (await finishRequested(job)) return;
-  await appendEvent(job.jobId, 'saving', 'Saving sources and the research run to your workspace.', researchJobProgress('saving'));
+  await appendEvent(job.jobId, 'saving', 'Checking for repeated pages and sorting useful sources.', researchJobProgress('saving'));
+  const pythonReview = await analyzeSourcesWithPython(job.query, finalSources);
+  if (Array.isArray(pythonReview?.rankedSources) && pythonReview.rankedSources.length) {
+    const scores = new Map(pythonReview.rankedSources.map(item => [String(item.id), Number(item.relevanceScore) || 0]));
+    finalSources = [...finalSources].sort((left, right) =>
+      (scores.get(String(right.url)) || 0) - (scores.get(String(left.url)) || 0)
+    );
+  }
+  await appendEvent(job.jobId, 'saving', 'Saving your sources and notes.', researchJobProgress('saving'));
   const live = { meta: searchMeta };
-  const saved = await saveJobResults(job, finalSources, live);
+  const saved = await saveJobResults(job, finalSources, live, pythonReview);
   await ExperienceResearchJob.updateOne({ jobId: job.jobId, leaseOwner: workerId }, {
     $set: {
       status: 'completed', stage: 'completed', progress: 100,

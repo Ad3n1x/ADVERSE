@@ -18,16 +18,16 @@ export default function ExperienceRunHistoryPanel({ workspaceId, refreshKey }: {
   return (
     <section className="experience-run-history" aria-labelledby="experience-run-history-title">
       <div className="experience-extension-heading">
-        <div><span className="experience-section-label"><History size={13} /> RESEARCH HISTORY</span><h3 id="experience-run-history-title">Reproducible search runs</h3></div>
-        <span>{runs.length} saved · latest 20 retained</span>
+        <div><span className="experience-section-label"><History size={13} /> PAST SEARCHES</span><h3 id="experience-run-history-title">Past searches</h3></div>
+        <span>{runs.length} saved · Last 20 saved</span>
       </div>
       {loading && <p className="experience-extension-muted">Loading research history…</p>}
       {!loading && !runs.length && <p className="experience-extension-empty">A search record will appear after discovery completes.</p>}
       {runs.slice(0, 8).map(run => (
         <article className="experience-run-row" key={run.runId}>
-          <div><strong>{run.query}</strong><span>{new Date(run.recordedAt).toLocaleString()} · {run.plannerKind.toUpperCase()}</span></div>
+          <div><strong>{run.query}</strong><span>{new Date(run.recordedAt).toLocaleString()} · {run.plannerKind.toUpperCase()}</span>{run.pythonReview?.summary?.shortSummary && <small>{run.pythonReview.summary.shortSummary}</small>}</div>
           <div className="experience-run-count"><strong>{run.sourceCount}</strong><span>SOURCES</span></div>
-          <div className="experience-run-count"><strong>{run.successfulSearches}</strong><span>PROVIDER SUCCESSES</span></div>
+          <div className="experience-run-count"><strong>{run.successfulSearches}</strong><span>SEARCHES WORKED</span></div>
           <span className="experience-run-providers">{run.providerNames.length ? run.providerNames.join(' · ') : 'Provider details unavailable'}</span>
         </article>
       ))}

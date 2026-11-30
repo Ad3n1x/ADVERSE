@@ -324,3 +324,11 @@
 .experience-outcome-task-panel li strong{font-size:12px;font-weight:650}
 .experience-outcome-task-panel li small{font-size:10px;color:var(--muted,#8794a8)}
 @media(max-width:640px){.experience-outcome-task-panel{padding:13px}.experience-outcome-task-heading>strong{font-size:13px}}
+
+.experience-hero-scene{width:min(760px,100%);margin:32px auto 0;text-align:left}
+.experience-hero-scene-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px;color:#dcece8}
+.experience-hero-scene-heading strong{font:600 13px 'Space Grotesk',sans-serif}
+.experience-hero-scene-heading span{color:#88a5a0;font-size:11px}
+.experience-hero-scene .landing-3d-stage{height:330px}
+.experience-hero-scene .landing-3d-hint{display:block}
+@media(max-width:620px){.experience-hero-scene{margin-top:24px}.experience-hero-scene-heading{align-items:flex-start;flex-direction:column;gap:4px}.experience-hero-scene .landing-3d-stage{height:300px;min-height:300px}}

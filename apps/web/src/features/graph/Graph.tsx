@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ForceGraph3D from 'react-force-graph-3d';
-import { Maximize2, Minimize2, Network, Search, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Box, Maximize2, Minimize2, Network, Search, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Entity, Evidence, Relationship } from '../../types/research';
 import { getRecordId as key } from '../../lib/ids';
+import { request } from '../../lib/api';
 
 const Graph3D = ForceGraph3D as any;
 type Props = {
@@ -37,6 +38,8 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
   const [size, setSize] = useState({ width: 800, height: 560 });
   const [fullscreen, setFullscreen] = useState(false);
   const [search, setSearch] = useState(query);
+  const [layoutBusy, setLayoutBusy] = useState(false);
+  const [layoutMessage, setLayoutMessage] = useState('');
   const hostRef = useRef<HTMLDivElement | null>(null);
   const graphRef = useRef<any>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -159,43 +162,76 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
     } catch { /* Ignore invalid saved layouts. */ }
   };
 
+  const arrangeIn3D = async () => {
+    if (graphData.nodes.length > 160 || graphData.links.length > 500) {
+      setLayoutMessage('This map is too large for the 3D arranger. Filter it to 160 items or fewer and try again.');
+      return;
+    }
+    setLayoutBusy(true);
+    setLayoutMessage('');
+    try {
+      const getId = (value: any) => typeof value === 'object' && value !== null ? String(value.id) : String(value);
+      const result = await request<{ data: { nodes: Array<{ id: string; x: number; y: number; z: number }> } }>('/spatial/layout', {
+        method: 'POST',
+        body: JSON.stringify({
+          nodes: graphData.nodes.map((node: any) => ({ id: String(node.id), kind: String(node.kind || 'item') })),
+          links: graphData.links.map((link: any) => ({ source: getId(link.source), target: getId(link.target) }))
+        })
+      });
+      const positions = new Map<string, { id: string; x: number; y: number; z: number }>(result.data.nodes.map(node => [node.id, node] as const));
+      graphData.nodes.forEach((node: any) => {
+        const point = positions.get(String(node.id));
+        if (point) Object.assign(node, { x: point.x, y: point.y, z: point.z, fx: point.x, fy: point.y, fz: point.z });
+      });
+      graphRef.current?.d3ReheatSimulation?.();
+      graphRef.current?.zoomToFit?.(800, 90);
+      setLayoutMessage('3D map arranged. Drag any item to move it.');
+    } catch (error) {
+      setLayoutMessage(error instanceof Error ? error.message : 'The 3D arranger is not available right now.');
+    } finally {
+      setLayoutBusy(false);
+    }
+  };
+
   if (!entities.length && !evidence.length) return (
-    <div className="graph-preview graph-empty"><Network size={24} /><b>No graph data yet</b>
-      <span>Run research or save sources in this collection. The 3D evidence network will appear here.</span>
+    <div className="graph-preview graph-empty"><Network size={24} /><b>Your map is waiting for data</b>
+      <span>Run research or save sources in this collection. Your 3D map will appear here.</span>
     </div>
   );
   if (!graphData.nodes.length) return (
-    <div className="graph-preview graph-empty"><Search size={22} /><b>No matching records</b>
-      <span>Try another entity name, source title, publisher or description.</span>
+    <div className="graph-preview graph-empty"><Search size={22} /><b>Nothing found</b>
+      <span>Try another name, source title or keyword.</span>
     </div>
   );
 
   return <section className="adverse-3d-workspace">
     <header className="adverse-3d-header">
       <div>
-        <div className="adverse-3d-kicker"><span className="adverse-3d-live" /> WEBGL / THREE.JS ENGINE</div>
-        <h3>Spatial intelligence network</h3>
-        <p>Drag to orbit · Scroll to zoom · Drag nodes to reposition · Select a node to inspect</p>
+        <div className="adverse-3d-kicker"><span className="adverse-3d-live" /> 3D MAP</div>
+        <h3>3D Connections Map</h3>
+        <p>Drag to move around · Scroll to zoom · Select an item to see more</p>
       </div>
       <div className="adverse-3d-counts">
-        <span><b>{visibleEntities.length}</b> entities</span>
+        <span><b>{visibleEntities.length}</b> items</span>
         <span><b>{sourceNodes.length}</b> sources</span>
         <span><b>{graphData.links.length}</b> connections</span>
       </div>
     </header>
     <div className="adverse-3d-toolbar">
-      <label className="adverse-3d-search"><Search size={15} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Filter entities and sources…" /></label>
-      <select aria-label="Filter relationship type" value={relationshipFilter} onChange={e => setRelationshipFilter(e.target.value)}>
+      <label className="adverse-3d-search"><Search size={15} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search names and sources…" /></label>
+      <select aria-label="Filter connections by type" value={relationshipFilter} onChange={e => setRelationshipFilter(e.target.value)}>
         <option value="all">All connections</option>
         {relationTypes.map(type => <option key={type} value={type}>{type}</option>)}
       </select>
       <button type="button" onClick={zoom.bind(null, 0.78)} aria-label="Zoom out"><ZoomOut size={15} /></button>
       <button type="button" onClick={zoom.bind(null, 1.28)} aria-label="Zoom in"><ZoomIn size={15} /></button>
-      <button type="button" onClick={resetCamera}><RotateCcw size={15} /> Recenter</button>
-      <button type="button" onClick={saveLayout}>Save layout</button>
-      <button type="button" onClick={restoreLayout}>Restore</button>
+      <button type="button" onClick={resetCamera}><RotateCcw size={15} /> Reset view</button>
+      <button type="button" onClick={() => void arrangeIn3D()} disabled={layoutBusy}><Box size={15} /> {layoutBusy ? 'Arranging…' : 'Arrange in 3D'}</button>
+      <button type="button" onClick={saveLayout}>Save map</button>
+      <button type="button" onClick={restoreLayout}>Restore map</button>
       <button type="button" onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {fullscreen ? 'Exit' : 'Expand'}</button>
     </div>
+    {layoutMessage && <p className="adverse-3d-layout-message" role="status">{layoutMessage}</p>}
     <div ref={shellRef} className="adverse-3d-canvas" style={{ height: size.height }}>
       <div ref={hostRef} className="adverse-3d-canvas-host">
         <Graph3D
@@ -235,10 +271,10 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
       </div>
     </div>
     <details className="adverse-3d-accessible" aria-label="Accessible text alternative to the 3D evidence graph">
-      <summary>Browse graph as a text list ({visibleEntities.length} entities, {visibleEvidence.length} sources, {visibleRelations.length} relationships)</summary>
+      <summary>View the map as a list ({visibleEntities.length} entities, {visibleEvidence.length} sources, {visibleRelations.length} relationships)</summary>
       <div className="adverse-3d-accessible-grid">
         <section aria-labelledby="graph-entities-heading">
-          <h4 id="graph-entities-heading">Entities</h4>
+          <h4 id="graph-entities-heading">Connected items</h4>
           <ul>{visibleEntities.map(entity => {
             const entityId = String(key(entity) || entity.name);
             return <li key={entityId}>
@@ -259,7 +295,7 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
           </li>)}</ul>
         </section>
         <section aria-labelledby="graph-relationships-heading">
-          <h4 id="graph-relationships-heading">Relationships</h4>
+          <h4 id="graph-relationships-heading">Connections</h4>
           <ul>{visibleRelations.map(relation => <li key={relationshipKey(relation)}>
             <span>{visibleEntities.find(entity => String(key(entity) || entity.name) === String(relation.fromEntityId))?.name || 'Unknown entity'} — <strong>{relation.type}</strong> — {visibleEntities.find(entity => String(key(entity) || entity.name) === String(relation.toEntityId))?.name || 'Unknown entity'}</span>
             <span>{verificationLabel(relation.verificationStatus)} · {(relation.evidenceIds || []).length} evidence links</span>
@@ -273,9 +309,9 @@ export default function Graph({ entities, evidence, relationships, onSelect, sel
       <small>Colours represent saved review labels, not independent verification.</small>
     </div>
     {activeEntity && <section className="adverse-3d-inspector">
-      <div><div className="adverse-3d-kicker">SELECTED ENTITY</div><h4>{activeEntity.name}</h4>
+      <div><div className="adverse-3d-kicker">SELECTED ITEM</div><h4>{activeEntity.name}</h4>
         <p>{activeEntity.type}{activeEntity.description ? ' · ' + activeEntity.description : ''}</p></div>
-      <div className="adverse-3d-inspector-stats"><b>{activeRelations.length}</b> connected relationships</div>
+      <div className="adverse-3d-inspector-stats"><b>{activeRelations.length}</b> connections</div>
       {activeRelations.map(r => <button type="button" key={relationshipKey(r)} className={selectedRelationshipId === relationshipKey(r) ? 'active' : ''} onClick={() => setSelectedRelationshipId(relationshipKey(r))}>
         {visibleEntities.find(e => String(key(e) || e.name) === String(r.fromEntityId))?.name || 'Unknown'} <strong>{r.type}</strong> {visibleEntities.find(e => String(key(e) || e.name) === String(r.toEntityId))?.name || 'Unknown'}
         <small>{verificationLabel(r.verificationStatus)} · {(r.evidenceIds || []).length} source links</small>

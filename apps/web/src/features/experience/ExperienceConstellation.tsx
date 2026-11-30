@@ -113,11 +113,11 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
   return (
     <div className="experience-constellation">
       <div className="experience-constellation-heading">
-        <span>3D EVIDENCE NETWORK</span>
-        <span>{sources.length} sources · {claims.length} analyst claims</span>
+        <span>3D SOURCE MAP</span>
+        <span>{sources.length} sources · {claims.length} notes to review</span>
       </div>
       <div className="experience-constellation-canvas">
-        <Suspense fallback={<div className="experience-constellation-loading">Preparing 3D environment…</div>}>
+        <Suspense fallback={<div className="experience-constellation-loading">Loading the 3D map…</div>}>
           <ForceGraph3D
             graphData={graphData}
             width={width}
@@ -126,7 +126,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
             nodeLabel={(node: object) => {
               const item = node as SourceNode;
               if (item.group === 'claim') return item.name + ' · ' + (item.assessment || 'unreviewed');
-              if (item.group === 'alternative') return 'Alternative candidate: ' + item.name;
+              if (item.group === 'alternative') return 'Another page for: ' + item.name;
               return item.name;
             }}
             nodeColor={(node: object) => palette[(node as SourceNode).group] || palette.source}
@@ -135,9 +135,9 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
             linkColor={(link: object) => roleColors[(link as SourceLink).role] || roleColors.discovery}
             linkLabel={(link: object) => {
               const role = (link as SourceLink).role;
-              if (role === 'discovery') return 'Discovered from this intent';
-              if (role === 'alternative') return 'Alternative candidate for this destination';
-              return 'Analyst-linked: ' + role;
+              if (role === 'discovery') return 'Found from your search';
+              if (role === 'alternative') return 'Another page for this source';
+              return 'Connection: ' + role;
             }}
             linkWidth={1.1}
             linkOpacity={0.72}
@@ -157,7 +157,7 @@ export default function ExperienceConstellation({ intent, sources, claims = [] }
         </Suspense>
       </div>
       <p className="experience-constellation-note">
-        Interactive WebGL view. Green, red and grey links show analyst-selected claim/evidence roles; amber links connect an alternative candidate to its original destination. These are review cues, not truth scores. On smaller screens or when reduced motion is enabled, ADVERSE uses the source and claim lists instead.
+        Move around the 3D map to see how sources and notes connect. The coloured lines show different kinds of links. They are review hints, not proof. On smaller screens, ADVERSE shows the same information as lists.
       </p>
     </div>
   );

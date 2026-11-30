@@ -9,6 +9,7 @@ import { registerExperienceWorkspaceRoutes } from './routes/experience-workspace
 import { registerExperienceResearchJobRoutes } from './routes/experience-jobs.routes.js';
 import { registerSearchRoutes } from './routes/search.routes.js';
 import { registerResearchRoutes } from './routes/research.routes.js';
+import { registerSpatialRoutes } from './routes/spatial.routes.js';
 import { registerUtilityRoutes } from './routes/utility.routes.js';
 import { registerMonitoringRoutes } from './routes/monitoring.routes.js';
 import { registerCyberRoutes } from './routes/cyber.routes.js';
@@ -214,6 +215,7 @@ registerSearchRoutes(app, {
   diversifyPublicResults, normalizeResultUrl, validatePublicUrl, scrapePublicPage,
   inspectPublicLink, assessSourceContext, titleSimilarity,
 });
+registerSpatialRoutes(app, { requireAuth, limitProvider, wrap, sendError });
 registerResearchRoutes(app, {
   requireAuth, limitProvider, wrap, sendError, isDb, Investigation, Evidence,
   Entity, Relationship, User, memory, id, exists, investigationGet, listFor,
