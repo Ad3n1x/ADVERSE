@@ -40,4 +40,4 @@ python -m unittest discover -s tests -v
 
 ## Limits
 
-The layout endpoint accepts up to 160 items and 500 connections per request. This keeps the 3D calculation manageable on the hosting service.
+The layout endpoint accepts up to 160 items and 500 connections per request. This keeps the 3D calculation manageable on the hosting service. The Render free service may sleep when unused; the first request after a quiet period can take longer while it starts.
