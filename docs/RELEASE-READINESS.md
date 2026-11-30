@@ -103,3 +103,22 @@ Do not describe ADVERSE as “GPT-6 certified” or “OpenAI certified.” A tr
 4. [Operations runbook](OPERATIONS.md)
 5. [Backup workflow](../.github/workflows/database-backup.yml)
 6. [Render API service](https://dashboard.render.com/web/srv-dbbqbq2fngtc73a716b0)
+
+## 2026-11-30 follow-up — Python Intelligence and 3D integration
+
+The current implementation already connects the persistent Experience research worker to Python review: `apps/api/src/services/research/experience-research-worker.js` calls `analyzeSourcesWithPython`, stores the bounded review in each workspace's `researchRuns[].pythonReview`, and the Past searches panel presents the review summary. This is an optional analysis layer; a Python outage does not stop source discovery. The review is advisory and does not verify claims.
+
+The Experience 3D source constellation now requests server-computed node positions from the authenticated `POST /api/v1/spatial/layout` endpoint. It uses the Python layout when available and retains the local graph layout as a fallback. The run-history panel also exposes possible duplicate pages, entity candidates, and claim leads for human review.
+
+The Render service-to-service credentials have been configured with a newly rotated shared secret and the Python service URL. Both Render services were asked to redeploy to apply those settings. This record must not mark the live connection as verified until both deployments are live and a real authenticated `/v1/analyze` and `/v1/layout` request has succeeded.
+
+### Remaining owner-controlled release gates
+
+- **Production backup and isolated restore:** the guarded workflow requires the repository owner's production MongoDB backup URI, encryption passphrase, and opt-in Actions variable. Those secret values cannot be read or safely invented by an implementation task. A successful isolated restore with representative data remains mandatory.
+- **Durable off-site retention:** GitHub Actions artifacts are temporary. Configure and verify a separate protected backup destination before broad launch.
+- **Brevo delivery:** code-level provider acceptance is not proof of inbox delivery. Confirm the approved sender and recipient, trigger a real test alert, and verify receipt.
+- **Atlas network access:** do not change the allowlist until the production cluster and stable Render egress are conclusively mapped. The available service configuration does not establish a safe allowlist.
+- **Independent security review:** automation is not a substitute for a separate reviewer examining the deployed threat model, authorization boundaries, and production configuration.
+- **Operational resilience:** controlled timeout, provider rate-limit, database disconnect, process restart, and recovery exercises still need recorded results.
+
+The release posture remains **deployed beta / controlled testing** until those external gates have evidence. Passing source tests and successful Render deployments do not close them.
