@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import { rateLimit } from 'express-rate-limit';
+
+const spatialLayoutRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many 3D layout requests. Try again in one minute.' } },
+});
 
 const layoutSchema = z.object({
   nodes: z.array(z.object({
@@ -19,11 +28,11 @@ const layoutSchema = z.object({
 function serviceUrl() {
   const value = String(process.env.INTELLIGENCE_SERVICE_URL || '').trim();
   if (!value) return '';
-  return /^https?:\/\//i.test(value) ? value.replace(/\/$/, '') : 'http://' + value.replace(/\/$/, '');
+  return /^https?:\\/\\//i.test(value) ? value.replace(/\\/$/, '') : 'http://' + value.replace(/\\/$/, '');
 }
 
 export function registerSpatialRoutes(app, { requireAuth, limitProvider, wrap, sendError }) {
-  app.post('/api/v1/spatial/layout', requireAuth, limitProvider, wrap(async (req, res) => {
+  app.post('/api/v1/spatial/layout', requireAuth, spatialLayoutRateLimit, limitProvider, wrap(async (req, res) => {
     const parsed = layoutSchema.safeParse(req.body || {});
     if (!parsed.success) {
       return sendError(res, 400, 'INVALID_3D_MAP', 'The 3D map data is not valid.', parsed.error.flatten());
