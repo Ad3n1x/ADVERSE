@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: adverse-intelligence
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: apps/intelligence
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ADVERSE_ENGINE_KEY
+        generateValue: true
