@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import hmac
+import os
+from typing import Annotated
+
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from .engines.scene_geometry import build_scene_geometry
+from .engines.spatial_layout import build_spatial_layout
+
+app = FastAPI(
+    title="ADVERSE 3D service",
+    docs_url=None,
+    redoc_url=None,
+)
+
+
+class GraphItem(BaseModel):
+    id: str = Field(min_length=1, max_length=160)
+    kind: str = Field(default="item", max_length=40)
+
+
+class GraphConnection(BaseModel):
+    source: str = Field(min_length=1, max_length=160)
+    target: str = Field(min_length=1, max_length=160)
+
+
+class LayoutRequest(BaseModel):
+    nodes: list[GraphItem] = Field(min_length=1, max_length=160)
+    links: list[GraphConnection] = Field(default_factory=list, max_length=500)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "service": "adverse-intelligence-3d"}
+
+
+@app.post("/v1/layout")
+def create_layout(
+    payload: LayoutRequest,
+    engine_key: Annotated[str | None, Header(alias="X-ADVERSE-ENGINE-KEY")] = None,
+):
+    expected_key = os.getenv("ADVERSE_ENGINE_KEY", "")
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="3D service key is not configured.")
+    if not engine_key or not hmac.compare_digest(engine_key, expected_key):
+        raise HTTPException(status_code=401, detail="Not allowed.")
+
+    nodes = [item.model_dump() for item in payload.nodes]
+    links = [item.model_dump() for item in payload.links]
+    ids = [item["id"] for item in nodes]
+    if len(ids) != len(set(ids)):
+        raise HTTPException(status_code=422, detail="Map item IDs must be unique.")
+
+    positions = build_spatial_layout(nodes, links)
+    scene = build_scene_geometry(positions, links)
+    return {
+        "nodes": positions,
+        "scene": scene,
+        "message": "3D positions created.",
+    }
