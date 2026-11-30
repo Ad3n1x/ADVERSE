@@ -25,7 +25,27 @@ export default function ExperienceRunHistoryPanel({ workspaceId, refreshKey }: {
       {!loading && !runs.length && <p className="experience-extension-empty">A search record will appear after discovery completes.</p>}
       {runs.slice(0, 8).map(run => (
         <article className="experience-run-row" key={run.runId}>
-          <div><strong>{run.query}</strong><span>{new Date(run.recordedAt).toLocaleString()} · {run.plannerKind.toUpperCase()}</span>{run.pythonReview?.summary?.shortSummary && <small>{run.pythonReview.summary.shortSummary}</small>}</div>
+          <div>
+            <strong>{run.query}</strong>
+            <span>{new Date(run.recordedAt).toLocaleString()} · {run.plannerKind.toUpperCase()}</span>
+            {run.pythonReview?.summary?.shortSummary && <small>{run.pythonReview.summary.shortSummary}</small>}
+            {run.pythonReview && (
+              <details className="experience-python-review">
+                <summary>Python review · {run.pythonReview.possibleDuplicates?.length || 0} possible duplicates · {run.pythonReview.entityCandidates?.length || 0} names · {run.pythonReview.claimCandidates?.length || 0} claim leads</summary>
+                {run.pythonReview.summary?.notice && <p>{run.pythonReview.summary.notice}</p>}
+                {(run.pythonReview.possibleDuplicates || []).length > 0 && (
+                  <div><strong>Possible duplicate pages</strong>{run.pythonReview.possibleDuplicates!.slice(0, 5).map(pair => <p key={pair.firstId + pair.secondId}>{pair.reason} · {Math.round(pair.similarity * 100)}% similarity</p>)}</div>
+                )}
+                {(run.pythonReview.entityCandidates || []).length > 0 && (
+                  <div><strong>Names to review</strong><ul>{run.pythonReview.entityCandidates!.slice(0, 8).map((item, index) => <li key={item.name + index}>{item.name} · {item.type}</li>)}</ul></div>
+                )}
+                {(run.pythonReview.claimCandidates || []).length > 0 && (
+                  <div><strong>Claim leads to review</strong><ul>{run.pythonReview.claimCandidates!.slice(0, 8).map((item, index) => <li key={item.text + index}>{item.text}</li>)}</ul></div>
+                )}
+                <small>Automated analysis suggestions only. They do not establish that a source, person, entity, or claim is accurate.</small>
+              </details>
+            )}
+          </div>
           <div className="experience-run-count"><strong>{run.sourceCount}</strong><span>SOURCES</span></div>
           <div className="experience-run-count"><strong>{run.successfulSearches}</strong><span>SEARCHES WORKED</span></div>
           <span className="experience-run-providers">{run.providerNames.length ? run.providerNames.join(' · ') : 'Provider details unavailable'}</span>

@@ -59,3 +59,18 @@ MongoDB connectivity has been observed in production logs, but backup policy and
 ## 6. Release gate
 
 ADVERSE should remain a deployed beta until database backup and restore have been demonstrated, ownership/authorization tests cover all private resource families, resilience scenarios are exercised, and an independent security review is completed. Passing CI is necessary but not equivalent to production certification.
+
+## 7. Python Intelligence service
+
+- Render service: `adverse-intelligence-yo4t` at `https://adverse-intelligence-yo4t.onrender.com`.
+- Health endpoint: `/health`.
+- Authenticated analysis endpoint: `POST /v1/analyze`.
+- Authenticated 3D layout endpoint: `POST /v1/layout`.
+- Node API environment variables: `INTELLIGENCE_SERVICE_URL` and `INTELLIGENCE_SERVICE_KEY`.
+- Python environment variable: `ADVERSE_ENGINE_KEY`.
+
+The Node API's `INTELLIGENCE_SERVICE_KEY` and Python's `ADVERSE_ENGINE_KEY` must contain the same high-entropy secret. Keep it only in Render's environment-variable store. Never commit it, add it to a client bundle, or include it in logs. If rotating the key, update both services to the same new value and wait for both deployments to become live before testing.
+
+The research worker sends only public source titles, URLs, short excerpts, publisher names and dates to Python. The spatial endpoint sends graph node and link identifiers. Neither request should include account credentials, session tokens, or private user records.
+
+Verify the connection with a real research job and a signed-in 3D source-map request. Confirm the Python service logs show successful `POST /v1/analyze` and `POST /v1/layout` responses, and confirm the workspace run history contains a Python review. The local graph layout remains the fallback if Python is asleep or unavailable.
