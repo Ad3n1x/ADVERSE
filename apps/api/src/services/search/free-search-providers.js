@@ -22,7 +22,8 @@ function normalize(item, provider) {
     retrievedAt: new Date().toISOString(),
     publishedAt: item.publishedAt || null,
     sourceType: 'web',
-    provider
+    provider,
+    providers: Array.isArray(item.providers) ? item.providers : [provider]
   };
 }
 
@@ -109,12 +110,19 @@ export async function searchMajorEnginesPython(query) {
     })
   });
 
-  return (data.results || []).map(item => normalize({
+  const results = (data.results || []).map(item => normalize({
     title: item.title,
     url: item.url,
     excerpt: item.description || '',
     publisher: item.publisher || (() => {
       try { return new URL(item.url).hostname; } catch { return item.provider || 'Web search'; }
-    })()
+    })(),
+    providers: item.providers
   }, item.provider || 'Multi-engine web search')).filter(Boolean);
+
+  return {
+    results,
+    meta: data.meta || {},
+    errors: Array.isArray(data.errors) ? data.errors : []
+  };
 }
