@@ -304,7 +304,12 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
   ];
   // Google is ADVERSE's first-choice web discovery engine. Run it first,
   // then use the other public and connected providers to complement coverage.
-  const googlePlan = queryPlan.find(item => item.reason === 'natural-language query') || queryPlan[0];
+  const googlePlan = (intent.type === 'application'
+    ? queryPlan.find(item => item.reason.startsWith('official institution source: application portal'))
+      || queryPlan.find(item => item.reason.startsWith('official institution source:'))
+    : null)
+    || queryPlan.find(item => item.reason === 'natural-language query')
+    || queryPlan[0];
   let googleSettled = {
     name: 'Google Search (Python)',
     plan: googlePlan || { query: '', reason: 'skipped' },
