@@ -1,6 +1,6 @@
 import { searchPublic } from './providers.js';
 import { searchConfiguredProviders } from './provider-adapters.js';
-import { searchPurili, searchTruegle } from './free-search-providers.js';
+import { searchPurili, searchTruegle, searchGooglePython } from './free-search-providers.js';
 import { buildIntentQueryVariants, understandSearchIntent } from './intent-understanding.js';
 import { understandSearchIntentWithGroq } from './groq-intent.js';
 
@@ -327,8 +327,26 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
       return { name: 'Additional configured providers', plan: configuredPlan, results: [], failure: 'Additional configured providers unavailable for the natural-language query.' };
     }
   })();
-  const [publicSettled, configuredSettled] = await Promise.all([publicSettledPromise, configuredSettledPromise]);
-  const settled = [...publicSettled, configuredSettled];
+  const googlePlan = queryPlan.find(item => item.reason === 'natural-language query') || queryPlan[0];
+  const googleSettledPromise = (async () => {
+    if (!googlePlan || !process.env.INTELLIGENCE_SERVICE_URL || !process.env.INTELLIGENCE_SERVICE_KEY) {
+      return { name: 'Google Search (Python)', plan: googlePlan || { query: '', reason: 'skipped' }, results: [], skipped: true };
+    }
+    try {
+      const results = await searchGooglePython(googlePlan.query);
+      return {
+        name: 'Google Search (Python)',
+        plan: googlePlan,
+        results: results.map(item => ({ ...item, matchedQueries: [googlePlan.query], queryReasons: [googlePlan.reason] }))
+      };
+    } catch {
+      return { name: 'Google Search (Python)', plan: googlePlan, results: [], failure: 'Google Search (Python) unavailable for the natural-language query.' };
+    }
+  })();
+  const [publicSettled, configuredSettled, googleSettled] = await Promise.all([
+    publicSettledPromise, configuredSettledPromise, googleSettledPromise
+  ]);
+  const settled = [...publicSettled, configuredSettled, googleSettled];
   const merged = new Map();
   const failures = [];
   for (const result of settled) {
@@ -363,7 +381,7 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     queryPlan,
     meta: {
       intent,
-      providerNames: [...new Set([...publicProviders.map(([name]) => name), 'Additional configured providers'])],
+      providerNames: [...new Set([...publicProviders.map(([name]) => name), 'Google Search (Python)', 'Additional configured providers'])],
       successfulSearches: settled.filter(item => !item.failure).length,
       failedSearches: failures.length,
       resultCount: results.length,
