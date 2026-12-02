@@ -19,12 +19,20 @@ export function enrichOutcomeIntent(originalQuery, intent) {
     ? 'Mechatronics Engineering'
     : '';
   if (programme) addEntity({ text: programme, kind: 'academic-programme', role: 'programme' });
+  const admissionPathway = /\bdirect\s+entry\b/i.test(query)
+    ? 'Direct Entry'
+    : /\bpost[-\s]?utme\b/i.test(query)
+      ? 'Post-UTME'
+      : /\binter[-\s]?university\s+transfer\b/i.test(query)
+        ? 'Inter-University Transfer'
+        : '';
+  if (admissionPathway) addEntity({ text: admissionPathway, kind: 'admission-pathway', role: 'admission-pathway' });
 
   const geography = institution?.country || '';
   const constraints = [...(intent.constraints || [])];
   if (geography && !constraints.some(value => /country|geography/i.test(value))) constraints.push('Country: ' + geography);
 
-  const subjectParts = [institution?.shortName, programme].filter(Boolean);
+  const subjectParts = [institution?.shortName, programme, admissionPathway].filter(Boolean);
   const searchQuery = subjectParts.length ? subjectParts.join(' ') : intent.searchQuery || intent.subject || query;
   const tasksByType = {
     'fees-costs': [
@@ -35,7 +43,7 @@ export function enrichOutcomeIntent(originalQuery, intent) {
       { id: 'total-cost', label: 'Calculate a transparent total and separate unconfirmed costs', required: true }
     ],
     application: [
-      { id: 'official-route', label: 'Find the official application route', required: true },
+      { id: 'official-route', label: 'Find and verify the official application portal and correct applicant category', required: true },
       { id: 'programme', label: 'Confirm the programme is offered', required: true },
       { id: 'eligibility', label: 'Find published entry requirements', required: true },
       { id: 'dates', label: 'Check application dates and deadlines', required: true },
@@ -64,14 +72,27 @@ export function enrichOutcomeIntent(originalQuery, intent) {
     goal: goalLabels[intent.type] || intent.goal,
     institution: institution ? { name: institution.name, shortName: institution.shortName, domain: institution.domain } : null,
     programme: programme || null,
+    admissionPathway: admissionPathway || null,
     geography: geography || null,
     completionCriteria: researchTasks.map(task => task.id)
   };
 }
 
 export function buildOutcomeSearchQueries(intent) {
-  if (!intent?.institution || !intent?.programme) return [];
+  if (!intent?.institution) return [];
   const { shortName, name, domain } = intent.institution;
+
+  if (intent.type === 'application') {
+    const pathway = intent.admissionPathway || 'undergraduate admission';
+    return [
+      { query: 'site:admissions.' + domain + ' "' + pathway + '"', reason: 'official institution source: application portal' },
+      { query: 'site:' + domain + ' "' + pathway + '" admission', reason: 'official institution source: admission details' },
+      { query: 'site:' + domain + ' "' + pathway + '" application 2026/2027', reason: 'official institution source: current application session' },
+      { query: '"' + name + '" "' + pathway + '" application portal', reason: 'institution-specific application route' }
+    ];
+  }
+
+  if (!intent.programme) return [];
   const programme = intent.programme;
   if (intent.type === 'fees-costs') return [
     { query: 'site:' + domain + ' ' + programme + ' fees', reason: 'official institution source: programme fees' },
@@ -79,10 +100,6 @@ export function buildOutcomeSearchQueries(intent) {
     { query: '"' + name + '" "' + programme + '" tuition fees', reason: 'institution and programme exact-match fee search' },
     { query: shortName + ' ' + programme + ' acceptance fee accommodation compulsory charges', reason: 'additional costs associated with the programme' },
     { query: shortName + ' current academic session undergraduate fee schedule', reason: 'check fee schedule session and currency' }
-  ];
-  if (intent.type === 'application') return [
-    { query: 'site:' + domain + ' ' + programme + ' admissions application', reason: 'official institution source: programme application' },
-    { query: 'site:' + domain + ' undergraduate admission requirements', reason: 'official institution source: entry requirements' }
   ];
   return [];
 }
