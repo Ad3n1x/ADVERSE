@@ -21,6 +21,18 @@ test('understands university application intent and isolates the institution', (
   }
 });
 
+test('treats a terse university Direct Entry query as an application task and prioritizes the official portal', () => {
+  const query = 'abuad direct entry';
+  const intent = understandSearchIntent(query);
+  assert.equal(intent.type, 'application');
+  assert.equal(intent.institution?.domain, 'abuad.edu.ng');
+  assert.equal(intent.admissionPathway, 'Direct Entry');
+  assert.equal(intent.searchQuery, 'ABUAD Direct Entry');
+  const variants = buildIntentQueryVariants(query, intent, 8);
+  assert.ok(variants.some(item => /site:admissions\.abuad\.edu\.ng "Direct Entry"/i.test(item.query)));
+  assert.ok(variants.some(item => /site:abuad\.edu\.ng "Direct Entry" admission/i.test(item.query)));
+});
+
 test('understands claim verification and prioritizes evidence-oriented variants', () => {
   const query = 'Is it true that the agency changed its policy?';
   const intent = understandSearchIntent(query);
