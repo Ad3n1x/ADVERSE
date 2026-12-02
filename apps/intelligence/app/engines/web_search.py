@@ -61,7 +61,7 @@ def search_major_engines(
         return {"engines": [], "results": [], "errors": []}
 
     results_by_engine: dict[str, dict[str, Any]] = {}
-    with ThreadPoolExecutor(max_workers=min(4, len(selected))) as executor:
+    with ThreadPoolExecutor(max_workers=min(6, len(selected))) as executor:
         futures = {
             executor.submit(_search_one, engine, query, max_results, region): engine
             for engine in selected
