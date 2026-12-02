@@ -143,3 +143,35 @@ def google_web_search(
             status_code=502,
             detail="Google search is temporarily unavailable or rate-limited.",
         ) from exc
+
+
+class MultiEngineSearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=300)
+    engines: list[str] = Field(
+        default=["bing", "brave", "duckduckgo", "mojeek", "yahoo", "yandex"],
+        min_length=1,
+        max_length=6,
+    )
+    maxResults: int = Field(default=6, ge=1, le=10)
+    region: str = Field(default="wt-wt", min_length=2, max_length=12)
+
+
+@app.post("/v1/search/engines")
+def search_major_web_engines(
+    payload: MultiEngineSearchRequest,
+    engine_key: Annotated[str | None, Header(alias="X-ADVERSE-ENGINE-KEY")] = None,
+):
+    expected_key = os.getenv("ADVERSE_ENGINE_KEY", "")
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="Python service key is not configured.")
+    if not engine_key or not hmac.compare_digest(engine_key, expected_key):
+        raise HTTPException(status_code=401, detail="Not allowed.")
+
+    from .engines.web_search import search_major_engines
+
+    return search_major_engines(
+        payload.query,
+        engines=payload.engines,
+        max_results=payload.maxResults,
+        region=payload.region,
+    )
