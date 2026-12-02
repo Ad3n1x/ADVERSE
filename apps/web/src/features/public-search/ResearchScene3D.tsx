@@ -52,6 +52,9 @@ export default function ResearchScene3D() {
   const graphRef = useRef<any>(null);
   const [size, setSize] = useState({ width: 720, height: 390 });
   const [compact, setCompact] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [showLegend, setShowLegend] = useState(true);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const graphData = useMemo(() => ({
     nodes: compact ? nodes.slice(0, 10) : nodes,
     links: compact ? links.slice(0, 11) : links
@@ -79,21 +82,35 @@ export default function ResearchScene3D() {
   useEffect(() => {
     const graph = graphRef.current;
     if (!graph) return;
-    graph.cameraPosition({ x: 0, y: 0, z: compact ? 300 : 245 });
+    graph.cameraPosition({ x: 0, y: 0, z: compact ? 300 : 245 }, { x: 0, y: 0, z: 0 }, 700);
     const controls = graph.controls?.();
     if (controls) {
-      controls.autoRotate = !compact;
+      controls.autoRotate = autoRotate && !compact;
       controls.autoRotateSpeed = 0.32;
       controls.enablePan = false;
       controls.minDistance = 130;
       controls.maxDistance = 440;
     }
-  }, [compact, size.width]);
+  }, [autoRotate, compact, size.width]);
 
-  return <div className="landing-3d-stage" ref={hostRef} role="img" aria-label="Interactive 3D map showing how a question connects to sources, people, events and review notes">
+  const resetView = () => {
+    graphRef.current?.cameraPosition({ x: 0, y: 0, z: compact ? 300 : 245 }, { x: 0, y: 0, z: 0 }, 900);
+    setSelectedNode(null);
+  };
+
+  return <div className="landing-3d-stage" ref={hostRef} role="region" aria-label="Interactive 3D map showing how a question connects to sources, people, events and review notes">
     <div className="landing-3d-grid" aria-hidden="true"/>
     <div className="landing-3d-orbit landing-3d-orbit-one" aria-hidden="true"/>
     <div className="landing-3d-orbit landing-3d-orbit-two" aria-hidden="true"/>
+    <div className="landing-3d-controls" role="group" aria-label="3D scene controls">
+      <button type="button" onClick={() => setAutoRotate(value => !value)} aria-pressed={autoRotate} title={autoRotate ? 'Pause automatic rotation' : 'Resume automatic rotation'}>
+        {autoRotate ? 'Pause motion' : 'Resume motion'}
+      </button>
+      <button type="button" onClick={() => setShowLegend(value => !value)} aria-pressed={showLegend}>
+        {showLegend ? 'Hide key' : 'Show key'}
+      </button>
+      <button type="button" onClick={resetView}>Reset view</button>
+    </div>
     <ForceGraph3D
       ref={graphRef}
       width={size.width}
@@ -101,8 +118,8 @@ export default function ResearchScene3D() {
       graphData={graphData}
       backgroundColor="rgba(0,0,0,0)"
       nodeLabel={(node: GraphNode) => node.name}
-      nodeColor={(node: GraphNode) => palette[node.group] || '#78f0df'}
-      nodeVal={(node: GraphNode) => node.val}
+      nodeColor={(node: GraphNode) => selectedNode?.id === node.id ? '#ffffff' : palette[node.group] || '#78f0df'}
+      nodeVal={(node: GraphNode) => selectedNode?.id === node.id ? node.val * 1.7 : node.val}
       nodeResolution={compact ? 5 : 8}
       linkColor={() => 'rgba(104, 190, 220, 0.52)'}
       linkWidth={0.65}
@@ -113,13 +130,14 @@ export default function ResearchScene3D() {
       enableNodeDrag={false}
       enableNavigationControls
       showNavInfo={false}
+      onNodeClick={(node: GraphNode) => setSelectedNode(node)}
       cooldownTicks={compact ? 35 : 70}
       warmupTicks={compact ? 8 : 18}
       d3AlphaDecay={0.035}
       controlType="orbit"
     />
-    <div className="landing-3d-label landing-3d-label-top">3D CONNECTIONS MAP <span>SAMPLE VIEW</span></div>
-    <div className="landing-3d-label landing-3d-label-bottom"><span><i className="source"/> SOURCES</span><span><i className="entity"/> PEOPLE & GROUPS</span><span><i className="claim"/> REVIEW NOTES</span></div>
-    <div className="landing-3d-hint">DRAG TO MOVE · SCROLL TO ZOOM</div>
+    <div className="landing-3d-label landing-3d-label-top">3D CONNECTIONS MAP <span>SELECT A NODE TO INSPECT</span></div>
+    {showLegend && <div className="landing-3d-label landing-3d-label-bottom"><span><i className="source"/> SOURCES</span><span><i className="entity"/> PEOPLE & GROUPS</span><span><i className="claim"/> REVIEW NOTES</span></div>}
+    <div className="landing-3d-hint">{selectedNode ? 'SELECTED · ' + selectedNode.name.toUpperCase() : 'DRAG TO MOVE · SCROLL TO ZOOM · TAP A NODE'}</div>
   </div>;
 }
