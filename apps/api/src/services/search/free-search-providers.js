@@ -85,3 +85,36 @@ export async function searchGooglePython(query) {
     })()
   }, 'Google Search (Python)')).filter(Boolean);
 }
+
+
+/** Independent Bing/Brave/DuckDuckGo/Mojeek/Yahoo/Yandex adapters via the Python service. */
+export async function searchMajorEnginesPython(query) {
+  const baseUrl = String(process.env.INTELLIGENCE_SERVICE_URL || '').trim();
+  const engineKey = String(process.env.INTELLIGENCE_SERVICE_KEY || '').trim();
+  if (!baseUrl || !engineKey) throw new Error('Python intelligence search service is not configured.');
+
+  const endpoint = new URL('/v1/search/engines', baseUrl);
+  const data = await requestJson(endpoint, {
+    method: 'POST',
+    timeout: 26000,
+    headers: {
+      'content-type': 'application/json',
+      'X-ADVERSE-ENGINE-KEY': engineKey
+    },
+    body: JSON.stringify({
+      query: String(query || '').slice(0, 300),
+      engines: ['bing', 'brave', 'duckduckgo', 'mojeek', 'yahoo', 'yandex'],
+      maxResults: 6,
+      region: 'wt-wt'
+    })
+  });
+
+  return (data.results || []).map(item => normalize({
+    title: item.title,
+    url: item.url,
+    excerpt: item.description || '',
+    publisher: item.publisher || (() => {
+      try { return new URL(item.url).hostname; } catch { return item.provider || 'Web search'; }
+    })()
+  }, item.provider || 'Multi-engine web search')).filter(Boolean);
+}
