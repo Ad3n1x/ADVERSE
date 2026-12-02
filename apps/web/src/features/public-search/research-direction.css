@@ -48,3 +48,13 @@
   .landing-3d-stage{min-height:340px}
   .landing-preview-immersive{transform:none}
 }
+
+
+/* Accessible controls for the interactive ADVERSE 3D scene. */
+.landing-3d-controls{position:absolute;z-index:5;top:38px;right:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:75%;pointer-events:auto}
+.landing-3d-controls button{border:1px solid rgba(104,190,220,.32);border-radius:7px;background:rgba(7,17,29,.88);color:#c9e7f2;padding:7px 9px;font:600 8px ui-monospace,monospace;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(8px);transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.landing-3d-controls button:hover,.landing-3d-controls button[aria-pressed=true]{border-color:#55d9d0;background:rgba(19,55,66,.94);color:#eaffff}
+.landing-3d-controls button:focus-visible{outline:2px solid #78f0df;outline-offset:3px}
+.landing-3d-label-bottom{bottom:34px}
+.landing-3d-hint{max-width:65%;text-align:right;line-height:1.5}
+@media(max-width:620px){.landing-3d-controls{top:36px;left:10px;right:10px;max-width:none;justify-content:flex-start}.landing-3d-controls button{font-size:7px;padding:7px}.landing-3d-label-bottom{bottom:35px;gap:10px;flex-wrap:wrap}.landing-3d-hint{bottom:9px;left:10px;right:10px;max-width:none;text-align:left;font-size:6px}}
