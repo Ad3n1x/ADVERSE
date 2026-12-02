@@ -1,9 +1,10 @@
 const clean = (value, max = 1200) => String(value || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/\s+/g, ' ').trim().slice(0, max);
 
 async function requestJson(url, options = {}) {
+  const { timeout = 12000, ...fetchOptions } = options;
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(12000),
-    ...options,
+    signal: AbortSignal.timeout(timeout),
+    ...fetchOptions,
     headers: { accept: 'application/json', 'user-agent': 'ADVERSE-Research/1.0 (+https://github.com/Ad3n1x/ADVERSE)', ...(options.headers || {}) }
   });
   if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -51,4 +52,36 @@ export async function searchTruegle(query) {
     publisher: item.source || 'Truegle',
     publishedAt: item.date || null
   }, 'Truegle Web Search')).filter(Boolean);
+}
+
+
+/** Optional Google web discovery through ADVERSE's authenticated Python intelligence service. */
+export async function searchGooglePython(query) {
+  const baseUrl = String(process.env.INTELLIGENCE_SERVICE_URL || '').trim();
+  const engineKey = String(process.env.INTELLIGENCE_SERVICE_KEY || '').trim();
+  if (!baseUrl || !engineKey) throw new Error('Python intelligence search service is not configured.');
+
+  const endpoint = new URL('/v1/search/google', baseUrl);
+  const data = await requestJson(endpoint, {
+    method: 'POST',
+    timeout: 18000,
+    headers: {
+      'content-type': 'application/json',
+      'X-ADVERSE-ENGINE-KEY': engineKey
+    },
+    body: JSON.stringify({
+      query: String(query || '').slice(0, 300),
+      maxResults: 8,
+      region: 'ng'
+    })
+  });
+
+  return (data.results || []).map(item => normalize({
+    title: item.title,
+    url: item.url,
+    excerpt: item.description || '',
+    publisher: item.publisher || (() => {
+      try { return new URL(item.url).hostname; } catch { return 'Google Search'; }
+    })()
+  }, 'Google Search (Python)')).filter(Boolean);
 }
