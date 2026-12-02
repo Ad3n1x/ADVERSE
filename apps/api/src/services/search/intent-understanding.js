@@ -116,12 +116,13 @@ export function buildIntentQueryVariants(input, intent = understandSearchIntent(
     'public-entity': ['official records profile background'],
     'general-research': ['authoritative background evidence'],
   };
-  for (const item of buildOutcomeSearchQueries(intent)) add(item.query, item.reason);
-  for (const item of (Array.isArray(intent?.suggestedQueries) ? intent.suggestedQueries : [])) add(item?.query, 'AI: ' + clean(item?.reason || 'intent-specific research lead'));
   const primarySuffixes = suffixes[intent?.type] || suffixes['general-research'];
   const secondaryTypes = (Array.isArray(intent?.secondaryIntents) ? intent.secondaryIntents : []).slice(0, 3);
   const primaryLeadCount = secondaryTypes.length ? Math.min(2, primarySuffixes.length) : primarySuffixes.length;
+  // Put the explicit outcome phrase near the front so small query budgets retain it.
   for (const suffix of primarySuffixes.slice(0, primaryLeadCount)) add([subject, suffix].filter(Boolean).join(' '), 'intent: ' + intent.type);
+  for (const item of buildOutcomeSearchQueries(intent)) add(item.query, item.reason);
+  for (const item of (Array.isArray(intent?.suggestedQueries) ? intent.suggestedQueries : [])) add(item?.query, 'AI: ' + clean(item?.reason || 'intent-specific research lead'));
   for (const secondaryType of secondaryTypes) {
     const suffix = (suffixes[secondaryType] || [])[0];
     if (suffix) add([subject, suffix].filter(Boolean).join(' '), 'secondary intent: ' + secondaryType);
