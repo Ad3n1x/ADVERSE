@@ -1,6 +1,6 @@
 import { searchPublic } from './providers.js';
 import { searchConfiguredProviders } from './provider-adapters.js';
-import { searchPurili, searchTruegle, searchGooglePython } from './free-search-providers.js';
+import { searchPurili, searchTruegle, searchGooglePython, searchMajorEnginesPython } from './free-search-providers.js';
 import { buildIntentQueryVariants, understandSearchIntent } from './intent-understanding.js';
 import { understandSearchIntentWithGroq } from './groq-intent.js';
 
@@ -329,6 +329,28 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     }
   }
 
+  // Independent major search engines complement Google's first-pass discovery.
+  let majorEnginesSettled = {
+    name: 'Bing, Brave, DuckDuckGo, Mojeek, Yahoo and Yandex',
+    plan: googlePlan || { query: '', reason: 'skipped' },
+    results: [],
+    skipped: false
+  };
+  if (!googlePlan || !process.env.INTELLIGENCE_SERVICE_URL || !process.env.INTELLIGENCE_SERVICE_KEY) {
+    majorEnginesSettled.skipped = true;
+  } else {
+    try {
+      const results = await searchMajorEnginesPython(googlePlan.query);
+      majorEnginesSettled.results = results.map(item => ({
+        ...item,
+        matchedQueries: [googlePlan.query],
+        queryReasons: [googlePlan.reason]
+      }));
+    } catch {
+      majorEnginesSettled.failure = 'Major search-engine adapters unavailable; other providers will continue.';
+    }
+  }
+
   // Complementary providers expand coverage after the primary Google lookup.
   const publicSettledPromise = Promise.all(queryPlan.flatMap(plan => publicProviders.map(async ([name, run]) => {
     try {
@@ -358,7 +380,7 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
   ]);
   // Keep the primary engine first so its source ordering is retained when
   // relevance scores tie; all providers still pass through the same ranking.
-  const settled = [googleSettled, ...publicSettled, configuredSettled];
+  const settled = [googleSettled, majorEnginesSettled, ...publicSettled, configuredSettled];
   const merged = new Map();
   const failures = [];
   for (const result of settled) {
@@ -393,15 +415,15 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     queryPlan,
     meta: {
       intent,
-      providerNames: [...new Set(['Google Search (Python)', ...publicProviders.map(([name]) => name), 'Additional configured providers'])],
+      providerNames: [...new Set(['Google Search (Python)', 'Bing Search (DDGS)', 'Brave Search (DDGS)', 'DuckDuckGo Search (DDGS)', 'Mojeek Search (DDGS)', 'Yahoo Search (DDGS)', 'Yandex Search (DDGS)', ...publicProviders.map(([name]) => name), 'Additional configured providers'])],
       primaryProvider: 'Google Search (Python)',
-      providerStrategy: 'Google is queried first for the natural-language intent; complementary public and connected providers run afterward to broaden coverage. If Google is unavailable, complementary providers still run.',
+      providerStrategy: 'Google is queried first for the natural-language intent; Bing, Brave, DuckDuckGo, Mojeek, Yahoo and Yandex are queried next through independent Python adapters, followed by other public and connected providers. Failures are isolated per provider.',
       successfulSearches: settled.filter(item => !item.failure && !item.skipped).length,
       failedSearches: failures.length,
       resultCount: results.length,
       relevanceGate: intent?.institution ? 'institution-scoped: candidates must match the named institution and either the programme or the requested fee topic' : 'intent-aware relevance ranking',
       providerRequestStrategy: 'Google receives the natural-language query first. Complementary public indexes receive bounded query variants; user-connected API providers receive one natural-language query per search to reduce quota usage.',
-      coverage: 'Google-first web discovery, expanded by public reference, academic, news, knowledge-graph, Purili, Truegle, and optional connected providers. Search coverage depends on provider availability and indexes; this is not exhaustive whole-web crawling.'
+      coverage: 'Google-first web discovery, expanded by Bing, Brave, DuckDuckGo, Mojeek, Yahoo, Yandex, public reference, academic, news, knowledge-graph, Purili, Truegle, and optional connected providers. Some engines may share upstream indexes or return overlapping results; coverage is not exhaustive whole-web crawling.'
     }
   };
 }
