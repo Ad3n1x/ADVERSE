@@ -421,6 +421,7 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
       intent,
       providerNames: [...new Set(['Google Search (Python)', 'Bing Search (DDGS)', 'Brave Search (DDGS)', 'DuckDuckGo Search (DDGS)', 'Mojeek Search (DDGS)', 'Yahoo Search (DDGS)', 'Yandex Search (DDGS)', ...publicProviders.map(([name]) => name), 'Additional configured providers'])],
       primaryProvider: 'Google Search (Python)',
+      majorEngineHealth: majorEnginesSettled.providerMeta || null,
       providerStrategy: 'Google is queried first for the natural-language intent; Bing, Brave, DuckDuckGo, Mojeek, Yahoo and Yandex are queried next through independent Python adapters, followed by other public and connected providers. Failures are isolated per provider.',
       successfulSearches: settled.filter(item => !item.failure && !item.skipped).length,
       failedSearches: failures.length,
