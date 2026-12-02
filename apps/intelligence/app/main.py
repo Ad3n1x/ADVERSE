@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hmac
 import os
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -147,7 +147,7 @@ def google_web_search(
 
 class MultiEngineSearchRequest(BaseModel):
     query: str = Field(min_length=2, max_length=300)
-    engines: list[str] = Field(
+    engines: list[Literal["bing", "brave", "duckduckgo", "mojeek", "yahoo", "yandex"]] = Field(
         default=["bing", "brave", "duckduckgo", "mojeek", "yahoo", "yandex"],
         min_length=1,
         max_length=6,
