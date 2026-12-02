@@ -340,12 +340,16 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     majorEnginesSettled.skipped = true;
   } else {
     try {
-      const results = await searchMajorEnginesPython(googlePlan.query);
-      majorEnginesSettled.results = results.map(item => ({
+      const response = await searchMajorEnginesPython(googlePlan.query);
+      majorEnginesSettled.results = response.results.map(item => ({
         ...item,
         matchedQueries: [googlePlan.query],
         queryReasons: [googlePlan.reason]
       }));
+      majorEnginesSettled.providerMeta = response.meta;
+      majorEnginesSettled.providerFailures = response.errors.map(item =>
+        (item.provider || 'Search engine') + ' ' + (item.status || 'unavailable') + '.'
+      );
     } catch {
       majorEnginesSettled.failure = 'Major search-engine adapters unavailable; other providers will continue.';
     }
