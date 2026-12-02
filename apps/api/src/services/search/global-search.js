@@ -302,8 +302,34 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     ['Purili Web Search', searchPurili],
     ['Truegle Web Search', searchTruegle]
   ];
-  // Public indexes get bounded query variants; user-connected API keys are only
-  // called once per search to avoid multiplying quota usage by every variant.
+  // Google is ADVERSE's first-choice web discovery engine. Run it first,
+  // then use the other public and connected providers to complement coverage.
+  const googlePlan = queryPlan.find(item => item.reason === 'natural-language query') || queryPlan[0];
+  let googleSettled = {
+    name: 'Google Search (Python)',
+    plan: googlePlan || { query: '', reason: 'skipped' },
+    results: [],
+    skipped: false
+  };
+  if (!googlePlan) {
+    googleSettled.skipped = true;
+  } else if (!process.env.INTELLIGENCE_SERVICE_URL || !process.env.INTELLIGENCE_SERVICE_KEY) {
+    googleSettled.skipped = true;
+    googleSettled.failure = 'Google Search (Python) is not configured; complementary providers will be used.';
+  } else {
+    try {
+      const results = await searchGooglePython(googlePlan.query);
+      googleSettled.results = results.map(item => ({
+        ...item,
+        matchedQueries: [googlePlan.query],
+        queryReasons: [googlePlan.reason]
+      }));
+    } catch {
+      googleSettled.failure = 'Google Search (Python) unavailable for the natural-language query; complementary providers will be used.';
+    }
+  }
+
+  // Complementary providers expand coverage after the primary Google lookup.
   const publicSettledPromise = Promise.all(queryPlan.flatMap(plan => publicProviders.map(async ([name, run]) => {
     try {
       const results = await run(plan.query);
@@ -312,9 +338,9 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
       return { name, plan, results: [], failure: name + ' unavailable for query variant: ' + plan.query };
     }
   })));
-  const configuredPlan = queryPlan.find(item => item.reason === 'natural-language query') || queryPlan[0];
+  const configuredPlan = googlePlan;
   const configuredSettledPromise = (async () => {
-    if (!configuredPlan) return { name: 'Additional configured providers', plan: { query: '', reason: 'skipped' }, results: [] };
+    if (!configuredPlan) return { name: 'Additional configured providers', plan: { query: '', reason: 'skipped' }, results: [], skipped: true };
     try {
       const response = await searchConfiguredProviders(configuredPlan.query, 8, providerKeys);
       return {
@@ -327,26 +353,12 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
       return { name: 'Additional configured providers', plan: configuredPlan, results: [], failure: 'Additional configured providers unavailable for the natural-language query.' };
     }
   })();
-  const googlePlan = queryPlan.find(item => item.reason === 'natural-language query') || queryPlan[0];
-  const googleSettledPromise = (async () => {
-    if (!googlePlan || !process.env.INTELLIGENCE_SERVICE_URL || !process.env.INTELLIGENCE_SERVICE_KEY) {
-      return { name: 'Google Search (Python)', plan: googlePlan || { query: '', reason: 'skipped' }, results: [], skipped: true };
-    }
-    try {
-      const results = await searchGooglePython(googlePlan.query);
-      return {
-        name: 'Google Search (Python)',
-        plan: googlePlan,
-        results: results.map(item => ({ ...item, matchedQueries: [googlePlan.query], queryReasons: [googlePlan.reason] }))
-      };
-    } catch {
-      return { name: 'Google Search (Python)', plan: googlePlan, results: [], failure: 'Google Search (Python) unavailable for the natural-language query.' };
-    }
-  })();
-  const [publicSettled, configuredSettled, googleSettled] = await Promise.all([
-    publicSettledPromise, configuredSettledPromise, googleSettledPromise
+  const [publicSettled, configuredSettled] = await Promise.all([
+    publicSettledPromise, configuredSettledPromise
   ]);
-  const settled = [...publicSettled, configuredSettled, googleSettled];
+  // Keep the primary engine first so its source ordering is retained when
+  // relevance scores tie; all providers still pass through the same ranking.
+  const settled = [googleSettled, ...publicSettled, configuredSettled];
   const merged = new Map();
   const failures = [];
   for (const result of settled) {
@@ -381,13 +393,15 @@ async function performSearchAllPublic(input, providerKeys = {}, options = {}) {
     queryPlan,
     meta: {
       intent,
-      providerNames: [...new Set([...publicProviders.map(([name]) => name), 'Google Search (Python)', 'Additional configured providers'])],
-      successfulSearches: settled.filter(item => !item.failure).length,
+      providerNames: [...new Set(['Google Search (Python)', ...publicProviders.map(([name]) => name), 'Additional configured providers'])],
+      primaryProvider: 'Google Search (Python)',
+      providerStrategy: 'Google is queried first for the natural-language intent; complementary public and connected providers run afterward to broaden coverage. If Google is unavailable, complementary providers still run.',
+      successfulSearches: settled.filter(item => !item.failure && !item.skipped).length,
       failedSearches: failures.length,
       resultCount: results.length,
       relevanceGate: intent?.institution ? 'institution-scoped: candidates must match the named institution and either the programme or the requested fee topic' : 'intent-aware relevance ranking',
-      providerRequestStrategy: 'Public indexes receive bounded query variants; user-connected API providers receive one natural-language query per search to reduce quota usage.',
-      coverage: 'Bounded query expansion across public reference, academic, news, knowledge-graph, Purili, Truegle, and optional connected providers. Search coverage depends on provider availability and indexes; this is not exhaustive whole-web crawling.'
+      providerRequestStrategy: 'Google receives the natural-language query first. Complementary public indexes receive bounded query variants; user-connected API providers receive one natural-language query per search to reduce quota usage.',
+      coverage: 'Google-first web discovery, expanded by public reference, academic, news, knowledge-graph, Purili, Truegle, and optional connected providers. Search coverage depends on provider availability and indexes; this is not exhaustive whole-web crawling.'
     }
   };
 }
