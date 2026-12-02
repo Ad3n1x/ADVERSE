@@ -89,7 +89,11 @@ export function expandSearchQueries(input, maxQueries = 5, intentOverride = null
     add(intent.searchQuery, 'intent-focused subject');
   }
 
-  for (const item of outcomeLeads) add(item.query, item.reason);
+  // Preserve the stable generic application leads before institution-specific expansions.
+  // The Google-first provider still selects the official-portal outcome lead below.
+  if (intent.type !== 'application') {
+    for (const item of outcomeLeads) add(item.query, item.reason);
+  }
 
   if (intent.type === 'application' && intent.searchQuery) {
     add(intent.searchQuery + ' official admissions application portal', 'intent: application');
@@ -100,6 +104,7 @@ export function expandSearchQueries(input, maxQueries = 5, intentOverride = null
       add(aiLeads[0].query, aiLeads[0].reason);
     }
     if (!secondaryLeads.length) add(intent.searchQuery + ' admission requirements for applicants', 'intent: application');
+    for (const item of outcomeLeads) add(item.query, item.reason);
     for (const item of aiLeads.slice(1)) add(item.query, item.reason);
     for (const item of intentLeads) add(item.query, item.reason);
   } else {
