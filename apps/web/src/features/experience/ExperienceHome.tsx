@@ -15,7 +15,6 @@ import DigitalRiskAssessment from '../cyber/DigitalRiskAssessment';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
 import '../public-search/research-direction.css';
-import '../cyber/digital-risk.css';
 
 const GeospatialIntelligencePanel = lazy(() => import('../geospatial/GeospatialIntelligencePanel'));
 const ResearchScene3D = lazy(() => import('../public-search/ResearchScene3D'));
