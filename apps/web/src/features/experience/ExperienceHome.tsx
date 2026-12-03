@@ -11,6 +11,7 @@ import ExperienceDossierActions from './ExperienceDossierActions';
 import ExperienceRunHistoryPanel from './ExperienceRunHistoryPanel';
 import WorkspaceAccessDocuments from './WorkspaceAccessDocuments';
 import ExperienceSourceTimeline from './ExperienceSourceTimeline';
+import DigitalRiskAssessment from '../cyber/DigitalRiskAssessment';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
 import '../public-search/research-direction.css';
@@ -793,9 +794,9 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
       </header>
 
       <section className="experience-hero">
-        <div className="experience-kicker"><Sparkles size={14} /> START WITH WHAT YOU NEED</div>
-        <h1>Stop searching for pages.<br /><span>Start with what you want to do.</span></h1>
-        <p className="experience-lede">Tell ADVERSE what you need. It will help find useful information, organize the results and show you what to do next.</p>
+        <div className="experience-kicker"><Sparkles size={14} /> DIGITAL RISK INTELLIGENCE</div>
+        <h1>Know your digital exposure.<br /><span>Follow the evidence. Act early.</span></h1>
+        <p className="experience-lede">ADVERSE helps organisations understand public digital signals, review the evidence behind potential risks and decide what to do next. Use the research workspace for broader investigations too.</p>
 
         <form className="experience-intent-form" onSubmit={submit}>
           <div className="experience-input-icon"><Compass size={20} /></div>
@@ -804,13 +805,14 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
             id="adverse-intent"
             value={intent}
             onChange={event => setIntent(event.target.value)}
-            placeholder="Tell ADVERSE what you need help with…"
+            placeholder="Describe a risk, domain, or research question…"
             maxLength={500}
           />
           {intent && <button className="experience-clear" type="button" aria-label="Clear intent" onClick={() => setIntent('')}><X size={16} /></button>}
-          <button className="experience-submit" type="submit" disabled={!intent.trim()}>Start <ArrowRight size={16} /></button>
+          <button className="experience-submit" type="submit" disabled={!intent.trim()}>Investigate <ArrowRight size={16} /></button>
         </form>
         <div className="experience-input-foot"><span><Search size={12} /> Ask a question or tell us what you need.</span><span>Up to 500 characters</span></div>
+        <DigitalRiskAssessment />
 
         {!showDetails && <section className="experience-hero-scene" aria-label="Interactive 3D preview of connected research">
           <div className="experience-hero-scene-heading"><strong>Explore ADVERSE in 3D</strong><span>Move the map to see how sources and ideas connect.</span></div>

@@ -13,6 +13,8 @@ import { registerSpatialRoutes } from './routes/spatial.routes.js';
 import { registerUtilityRoutes } from './routes/utility.routes.js';
 import { registerMonitoringRoutes } from './routes/monitoring.routes.js';
 import { registerCyberRoutes } from './routes/cyber.routes.js';
+import { registerDigitalRiskRoutes } from './routes/digital-risk.routes.js';
+import { assessPublicDomain } from './services/cyber/digital-risk-assessment.js';
 import { registerInternalRoutes } from './routes/internal.routes.js';
 import { assessSourceContext, inspectPublicLink, titleSimilarity } from './services/research/source-assessment.js';
 export { assessSourceContext, inspectPublicLink } from './services/research/source-assessment.js';
@@ -274,5 +276,6 @@ registerCyberRoutes(app, {
   CyberAsset, CyberEvent, cyberAssetSchema, validatePublicUrl,
   validatePublicUrlResolution, runCyberAssetCheck, crypto,
 });
+registerDigitalRiskRoutes(app, { requireAuth, limitProvider, wrap, sendError, assessPublicDomain });
 app.use((req,res)=>sendError(res,404,'NOT_FOUND',`No route for ${req.method} ${req.path}`));
 app.use((err,_req,res,_next)=>{console.error('Request failed:',err?.message||'unknown error');res.status(500).json({error:{code:'INTERNAL_ERROR',message:'The request could not be completed.'}});});
