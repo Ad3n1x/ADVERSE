@@ -49,7 +49,6 @@ export default function DigitalRiskAssessment() {
     try {
       const response = await request<{ data: Assessment }>('/digital-risk/assessments/' + encodeURIComponent(id));
       setAssessment(response.data);
-      void loadHistory();
       setDomain(response.data.domain);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Saved assessment could not be opened.');
@@ -82,6 +81,7 @@ export default function DigitalRiskAssessment() {
         body: JSON.stringify({ domain: domain.trim() }),
       });
       setAssessment(response.data);
+      void loadHistory();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The assessment could not be completed.');
       setAssessment(null);
