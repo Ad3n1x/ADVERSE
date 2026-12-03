@@ -20,7 +20,7 @@ export function registerDigitalRiskRoutes(app, {
   requireAuth, limitProvider, wrap, sendError, assessPublicDomain,
   DigitalRiskAssessment, isDb, memory, id,
 }) {
-  app.get('/api/v1/digital-risk/assessments', requireAuth, wrap(async (req, res) => {
+  app.get('/api/v1/digital-risk/assessments', requireAuth, limitProvider, wrap(async (req, res) => {
     const records = isDb()
       ? await DigitalRiskAssessment.find({ userId: req.user.id }).sort({ assessedAt: -1 }).limit(50).lean()
       : [...memory.digitalRiskAssessments.values()]
@@ -30,7 +30,7 @@ export function registerDigitalRiskRoutes(app, {
     res.json({ data: records.map(serializeAssessment), meta: { limit: 50 } });
   }));
 
-  app.get('/api/v1/digital-risk/assessments/:id', requireAuth, wrap(async (req, res) => {
+  app.get('/api/v1/digital-risk/assessments/:id', requireAuth, limitProvider, wrap(async (req, res) => {
     const record = isDb()
       ? await DigitalRiskAssessment.findOne({ _id: req.params.id, userId: req.user.id }).lean()
       : memory.digitalRiskAssessments.get(req.params.id);
@@ -40,7 +40,7 @@ export function registerDigitalRiskRoutes(app, {
     res.json({ data: serializeAssessment(record) });
   }));
 
-  app.delete('/api/v1/digital-risk/assessments/:id', requireAuth, wrap(async (req, res) => {
+  app.delete('/api/v1/digital-risk/assessments/:id', requireAuth, limitProvider, wrap(async (req, res) => {
     if (isDb()) {
       const result = await DigitalRiskAssessment.deleteOne({ _id: req.params.id, userId: req.user.id });
       if (!result.deletedCount) return sendError(res, 404, 'ASSESSMENT_NOT_FOUND', 'Assessment not found.');
