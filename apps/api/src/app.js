@@ -25,7 +25,7 @@ import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
 import { timingSafeEqual, createHmac, scryptSync } from 'node:crypto';
 import { z } from 'zod';
-import { Investigation, Evidence, Entity, Relationship, User, Watch, Alert, CyberAsset, CyberEvent, AdminAuditEvent, SearchMetric, PlatformConfig, Incident, JobRun, LinkCheck, ExperienceWorkspace, ExperienceResearchJob } from './models.js';
+import { Investigation, Evidence, Entity, Relationship, User, Watch, Alert, CyberAsset, CyberEvent, AdminAuditEvent, SearchMetric, PlatformConfig, Incident, JobRun, LinkCheck, ExperienceWorkspace, ExperienceResearchJob, DigitalRiskAssessment } from './models.js';
 import { scrapePublicPage, waybackCaptures, publicDns, validatePublicUrl, compareArchivedText, searchOrganizations, validatePublicUrlResolution } from './providers.js';
 import { searchAllPublic, rankPublicResults, diversifyPublicResults, normalizeResultUrl } from './global-search.js';
 import { searchImages, searchVideos, searchPeople } from './media-search.js';
@@ -48,7 +48,7 @@ app.use(express.json({ limit:'512kb' }));
 app.use((req,res,next)=>{const started=Date.now();res.on('finish',()=>{if(res.statusCode>=500)console.error(JSON.stringify({event:'request_error',method:req.method,path:req.path,status:res.statusCode,durationMs:Date.now()-started}));});next();});
 const id=()=>crypto.randomUUID();
 const isDb=()=>globalThis.__ADVERSE_MONGO_READY__===true;
-const memory=globalThis.__ADVERSE_STORE__ ||= { investigations:new Map(), evidence:new Map(), entities:new Map(), relationships:new Map(), users:new Map(), watches:new Map(), alerts:new Map(), cyberAssets:new Map(), cyberEvents:new Map() };
+const memory=globalThis.__ADVERSE_STORE__ ||= { investigations:new Map(), evidence:new Map(), entities:new Map(), relationships:new Map(), users:new Map(), watches:new Map(), alerts:new Map(), cyberAssets:new Map(), cyberEvents:new Map(), digitalRiskAssessments:new Map() };
 const telemetryStartedAt = Symbol('adverseTelemetryStartedAt');
 app.use((req,res,next)=>{
   req[telemetryStartedAt]=Date.now();
@@ -276,6 +276,6 @@ registerCyberRoutes(app, {
   CyberAsset, CyberEvent, cyberAssetSchema, validatePublicUrl,
   validatePublicUrlResolution, runCyberAssetCheck, crypto,
 });
-registerDigitalRiskRoutes(app, { requireAuth, limitProvider, wrap, sendError, assessPublicDomain });
+registerDigitalRiskRoutes(app, { requireAuth, limitProvider, wrap, sendError, assessPublicDomain, DigitalRiskAssessment, isDb, memory, id });
 app.use((req,res)=>sendError(res,404,'NOT_FOUND',`No route for ${req.method} ${req.path}`));
 app.use((err,_req,res,_next)=>{console.error('Request failed:',err?.message||'unknown error');res.status(500).json({error:{code:'INTERNAL_ERROR',message:'The request could not be completed.'}});});
