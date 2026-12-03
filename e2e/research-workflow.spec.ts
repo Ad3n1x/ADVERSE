@@ -15,7 +15,7 @@ test('public landing leads to the authenticated intent-first ADVERSE workspace',
   await page.locator('button.auth-submit').click();
 
   await expect(page).toHaveURL(/\/experience$/);
-  await expect(page.getByRole('heading', { name: /stop searching for pages/i })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel('What do you want to accomplish?')).toBeVisible();
   await expect(page.getByRole('button', { name: /sign out/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /legacy workspace/i })).toHaveCount(0);
@@ -27,7 +27,7 @@ test('public landing leads to the authenticated intent-first ADVERSE workspace',
   // The full legacy workspace remains available for collection and geospatial workflows.
   // Return to the default intent-first workspace for the sign-out boundary check.
   await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /stop searching for pages/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible();
   await page.getByRole('button', { name: /sign out/i }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { name: /find the right source.*follow the evidence/i })).toBeVisible();
