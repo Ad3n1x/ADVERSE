@@ -125,7 +125,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
 
   await page.getByLabel('What do you want to accomplish?').fill('Research public energy storage');
-  await page.getByRole('button', { name: /^start$/i }).click();
+  await page.getByRole('button', { name: /^investigate$/i }).click();
   await expect(page.locator('.experience-source-card').getByText('Public energy storage report').first()).toBeVisible({ timeout: 30_000 });
   const coverageDetails = page.locator('details.experience-progress-details').filter({ hasText: 'How useful are the sources?' });
   await coverageDetails.locator('summary').click();
