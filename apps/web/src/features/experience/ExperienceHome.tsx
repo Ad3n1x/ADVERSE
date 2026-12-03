@@ -791,7 +791,7 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
           <span>ADVERSE<small>BEYOND BROWSING</small></span>
         </a>
         <div className="experience-top-actions">
-          <span className="experience-mode"><i /> YOUR RESEARCH WORKSPACE</span>
+          <button className="experience-signout" type="button" onClick={() => setProductView(false)}>Risk overview</button><span className="experience-mode"><i /> YOUR RESEARCH WORKSPACE</span>
           <span className="experience-account" title={userEmail}>{userEmail}</span><button className="experience-signout" type="button" onClick={onLogout}>Sign out <LogOut size={14} /></button>
         </div>
       </header>
