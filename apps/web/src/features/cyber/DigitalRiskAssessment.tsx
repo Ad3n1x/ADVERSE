@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AlertTriangle, ArrowUpRight, CheckCircle2, CircleHelp, Globe2, Radar, Search, ShieldCheck } from 'lucide-react';
 import { request } from '../../lib/api';
 import './digital-risk.css';
@@ -15,6 +15,7 @@ type RiskFinding = {
   sourceUrl: string;
 };
 type Assessment = {
+  id?: string;
   domain: string;
   assessedAt: string;
   findings: RiskFinding[];
@@ -28,6 +29,47 @@ export default function DigitalRiskAssessment() {
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [history, setHistory] = useState<Assessment[]>([]);
+  const [historyBusy, setHistoryBusy] = useState('');
+
+  async function loadHistory() {
+    try {
+      const response = await request<{ data: Assessment[] }>('/digital-risk/assessments');
+      setHistory(response.data || []);
+    } catch {
+      // Assessment itself remains usable if history storage is temporarily unavailable.
+    }
+  }
+
+  useEffect(() => { void loadHistory(); }, []);
+
+  async function openSavedAssessment(id: string) {
+    setHistoryBusy(id);
+    setError('');
+    try {
+      const response = await request<{ data: Assessment }>('/digital-risk/assessments/' + encodeURIComponent(id));
+      setAssessment(response.data);
+      void loadHistory();
+      setDomain(response.data.domain);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Saved assessment could not be opened.');
+    } finally {
+      setHistoryBusy('');
+    }
+  }
+
+  async function deleteSavedAssessment(id: string) {
+    setHistoryBusy(id);
+    try {
+      await request('/digital-risk/assessments/' + encodeURIComponent(id), { method: 'DELETE' });
+      setHistory(items => items.filter(item => item.id !== id));
+      setAssessment(current => current?.id === id ? null : current);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Saved assessment could not be deleted.');
+    } finally {
+      setHistoryBusy('');
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,6 +121,23 @@ export default function DigitalRiskAssessment() {
         </button>
       </form>
       <p className="digital-risk-scope"><ShieldCheck size={13} /> Passive public-source checks only. No port scanning, exploitation or private-network access.</p>
+
+      {history.length > 0 && (
+        <div className="digital-risk-history">
+          <div className="digital-risk-history-heading"><strong>Saved assessments</strong><span>Private to your account · latest 50</span></div>
+          <div className="digital-risk-history-list">
+            {history.map(item => (
+              <div className="digital-risk-history-item" key={item.id || item.assessedAt}>
+                <button type="button" className="digital-risk-history-open" onClick={() => item.id && openSavedAssessment(item.id)} disabled={!item.id || historyBusy === item.id}>
+                  <span><strong>{item.domain}</strong><small>{new Date(item.assessedAt).toLocaleString()}</small></span>
+                  <span>{item.findings.length} finding(s)</span>
+                </button>
+                {item.id && <button type="button" className="digital-risk-history-delete" aria-label={'Delete assessment for ' + item.domain} onClick={() => deleteSavedAssessment(item.id!)} disabled={historyBusy === item.id}>Delete</button>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {error && <p className="digital-risk-error" role="alert">{error}</p>}
 
