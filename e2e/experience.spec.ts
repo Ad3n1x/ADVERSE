@@ -4,7 +4,7 @@ test('anonymous visitors are shown the public landing page on the experience rou
   await page.goto('/experience');
   await expect(page.getByRole('heading', { name: /find the right source/i })).toBeVisible();
   await expect(page.getByText(/preparing your intelligence workspace/i)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /stop searching for pages/i })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toHaveCount(0);
   await expect(page.locator('.landing-nav-login')).toBeVisible();
 });
 
@@ -16,7 +16,7 @@ test('a newly registered user enters the intent-first intelligence experience', 
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password').fill('adverse-experience-test-password-123');
   await page.locator('button.auth-submit').click();
-  await expect(page.getByRole('heading', { name: /stop searching for pages/i })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel('What do you want to accomplish?')).toBeVisible();
 });
 
@@ -122,7 +122,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password').fill('adverse-review-test-password-123');
   await page.locator('button.auth-submit').click();
-  await expect(page.getByRole('heading', { name: /stop searching for pages/i })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
 
   await page.getByLabel('What do you want to accomplish?').fill('Research public energy storage');
   await page.getByRole('button', { name: /^start$/i }).click();
