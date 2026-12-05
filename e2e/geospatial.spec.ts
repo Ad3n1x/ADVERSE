@@ -54,7 +54,7 @@ test('geospatial workspace combines public feeds, STAC discovery and evidence ca
 
   const email = 'adverse-geospatial-' + Date.now() + '@example.org';
   await page.goto('/classic');
-  await page.locator('.landing-hero .landing-primary').click();
+  await page.locator('.safety-domain-actions .landing-primary').click();
   await page.getByLabel('Display name').fill('ADVERSE Geospatial Test');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password').fill('adverse-geospatial-test-password-123');
