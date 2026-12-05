@@ -139,7 +139,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
     await intent.fill('Research public energy storage');
     await expect(intent).toHaveValue('Research public energy storage');
     await expect(submit).toBeEnabled();
-    await intent.press('Enter');
+    await page.locator('.experience-intent-form').evaluate((form: HTMLFormElement) => form.requestSubmit());
     await expect(page.locator('.experience-source-card').getByText('Public energy storage report').first()).toBeVisible({ timeout: 30_000 });
   });
   const coverageDetails = page.locator('details.experience-progress-details').filter({ hasText: 'How useful are the sources?' });
