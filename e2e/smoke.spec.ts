@@ -4,7 +4,7 @@ test('public landing leads with passive digital risk and states its evidence bou
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/assessments are in the private workspace/i)).toBeVisible();
-  await expect(page.getByText(/passive lookups only/i)).toBeVisible();
+  await expect(page.getByText(/passive.*evidence-led.*human-reviewed/i)).toBeVisible();
   await expect(page.getByRole('region', { name: /interactive adverse digital-risk model/i })).toBeVisible();
   await expect(page.getByText(/not a live scan/i)).toBeVisible();
   await expect(page.getByRole('heading', { name: /know what was—and wasn’t—checked/i })).toBeVisible();
