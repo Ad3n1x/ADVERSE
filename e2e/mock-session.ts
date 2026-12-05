@@ -29,4 +29,5 @@ export async function mockWorkspaceSession(page: Page) {
   await page.route('**/api/v1/health', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { status: 'ok' } }) }));
   await page.route('**/api/v1/investigations**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) }));
   await page.route('**/api/v1/experience/workspaces', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) }));
+  await page.route('**/api/v1/experience/jobs', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'E2E_DIRECT_SEARCH', message: 'Use the direct-search test path.' } }) }));
 }
