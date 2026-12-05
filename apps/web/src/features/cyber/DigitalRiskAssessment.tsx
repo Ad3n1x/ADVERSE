@@ -3,16 +3,18 @@ import { AlertTriangle, ArrowUpRight, CheckCircle2, CircleHelp, Globe2, Radar, S
 import { request } from '../../lib/api';
 import './digital-risk.css';
 
-type ProviderStatus = { name: string; status: 'complete' | 'unavailable' | 'not_configured' };
+type ProviderStatus = { name: string; status: 'complete' | 'partial' | 'unavailable' | 'not_configured'; note?: string };
 type RiskFinding = {
   id: string;
   type: string;
   severity: 'info' | 'low' | 'medium' | 'high';
   title: string;
   summary: string;
-  details?: { A?: string[]; AAAA?: string[]; MX?: Array<{ exchange: string; priority: number }>; NS?: string[]; hostnames?: string[]; certificateRecordsReturned?: number; url?: string; threat?: string; dateAdded?: string; status?: string };
+  details?: { id?: string; A?: string[]; AAAA?: string[]; MX?: Array<{ exchange: string; priority: number }>; NS?: string[]; hostnames?: string[]; certificateRecordsReturned?: number; url?: string; threat?: string; dateAdded?: string; status?: string };
+  severityRationale?: string;
+  confidence?: string;
   source: string;
-  sourceUrl: string;
+  sourceUrl?: string;
 };
 type Assessment = {
   domain: string;
@@ -86,17 +88,18 @@ export default function DigitalRiskAssessment() {
         <div className="digital-risk-results" aria-live="polite">
           <div className="digital-risk-result-top">
             <div><span>ASSESSMENT TARGET</span><strong>{assessment.domain}</strong><small>Checked {new Date(assessment.assessedAt).toLocaleString()}</small></div>
-            <span className={highFindings ? 'digital-risk-status status-warning' : 'digital-risk-status'}>{highFindings ? highFindings + ' threat lead(s)' : 'No high-severity leads'}</span>
+            <span className={highFindings ? 'digital-risk-status status-warning' : 'digital-risk-status'}>{highFindings ? highFindings + ' high-priority lead(s)' : 'No high-priority leads returned'}</span>
           </div>
           <div className="digital-risk-stats">
             <div><span>FINDINGS</span><strong>{assessment.findings.length}</strong></div>
             <div><span>HOSTNAMES</span><strong>{hostnames.length}</strong></div>
-            <div><span>PROVIDERS</span><strong>{assessment.providers.filter(item => item.status === 'complete').length}/{assessment.providers.length}</strong></div>
+            <div><span>PROVIDERS RESPONDING</span><strong>{assessment.providers.filter(item => ['complete', 'partial'].includes(item.status)).length}/{assessment.providers.length}</strong></div>
           </div>
           <div className="digital-risk-providers">
             {assessment.providers.map(provider => <span key={provider.name} data-state={provider.status}>
               {provider.status === 'complete' ? <CheckCircle2 size={12} /> : provider.status === 'not_configured' ? <CircleHelp size={12} /> : <AlertTriangle size={12} />}
               {provider.name}: {provider.status.replaceAll('_', ' ')}
+              {provider.note && <small>{provider.note}</small>}
             </span>)}
           </div>
           <div className="digital-risk-finding-list">
@@ -108,7 +111,10 @@ export default function DigitalRiskAssessment() {
                   <p>{finding.summary}</p>
                   {finding.details?.hostnames && <div className="digital-risk-hostnames">{finding.details.hostnames.slice(0, 12).map(name => <code key={name}>{name}</code>)}{finding.details.hostnames.length > 12 && <small>+{finding.details.hostnames.length - 12} more</small>}</div>}
                   {finding.details?.url && <p><code>{finding.details.url}</code></p>}
-                  <a href={finding.sourceUrl} target="_blank" rel="noreferrer">{finding.source} <ArrowUpRight size={12} /></a>
+                  {finding.details?.dateAdded && <p>Provider report added: {finding.details.dateAdded}{finding.details.status ? ' · URL status: ' + finding.details.status : ''}</p>}
+                  {finding.severityRationale && <p><strong>Why this priority:</strong> {finding.severityRationale}</p>}
+                  {finding.confidence && <p><strong>Evidence status:</strong> {finding.confidence}</p>}
+                  {finding.sourceUrl ? <a href={finding.sourceUrl} target="_blank" rel="noreferrer">{finding.source} record <ArrowUpRight size={12} /></a> : <small className="digital-risk-source">Source: {finding.source}</small>}
                 </div>
               </article>
             )) : <div className="digital-risk-empty">No findings were returned by the available sources. This is not a clean security bill of health.</div>}

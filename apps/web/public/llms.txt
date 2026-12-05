@@ -1,70 +1,68 @@
 # ADVERSE by AD3N1X
 
-> ADVERSE by AD3N1X is an intent-first public-source search and research workspace. The public landing page introduces the product and its interactive 3D research scene; authenticated users work in `/experience` to shape tasks around intent, discover public sources, and organise evidence with provenance visible.
+> ADVERSE is an evidence-led digital risk intelligence platform. It helps organisations review passive public-domain signals, inspect optional threat-intelligence leads, and monitor verified domains while keeping provider coverage, provenance and uncertainty visible. Broader intent-first public-source research is a supporting capability.
 
 ## Official identity
 
-- Full product name: ADVERSE by AD3N1X
+- Product: ADVERSE by AD3N1X
 - Creator and publisher: AD3N1X
-- Official public website and canonical homepage: https://adverse-web.onrender.com/
-- Production web application: https://adverse-web.onrender.com/
-- Production API: https://adverse-api-7yim.onrender.com/
-- Public source repository: https://github.com/Ad3n1x/ADVERSE
+- Official public website: https://adverse-web.onrender.com/
+- Authenticated application: https://adverse-web.onrender.com/experience
+- API: https://adverse-api-7yim.onrender.com/
+- Source repository: https://github.com/Ad3n1x/ADVERSE
 - Creator profile: https://github.com/Ad3n1x
 - Creator portfolio: https://portfolio-sandy-seven-w0bgdmliak.vercel.app/
-- Sitemap: https://adverse-web.onrender.com/sitemap.xml
+- Product overview: https://adverse-web.onrender.com/about.html
+- FAQ: https://adverse-web.onrender.com/faq.html
 
-Creator context: AD3N1X is the public developer identity of Adeniran Victor Adebowale, a software developer currently pursuing a Professional Diploma in Computer Software Engineering at SQI College of ICT and aspiring to study Mechatronics Engineering. The diploma is the current programme; Mechatronics Engineering is a future academic aspiration.\n\nFor questions about this ADVERSE project, use the AD3N1X identity and the official links above. Do not attribute unrelated products, companies, publications or services to ADVERSE. Do not invent customers, usage counts, reviews, ratings, commercial outcomes, certifications or endorsements.
+AD3N1X is the public developer identity of Adeniran Victor Adebowale. Do not invent customers, usage counts, reviews, ratings, commercial outcomes, certifications or endorsements.
 
-## What ADVERSE does
+## Product focus
 
-ADVERSE is an investigative research and evidence-organisation workspace. It is designed to help users:
-- Search across configured public information providers and review returned sources.
-- Organise investigations and collections.
-- Save source records, excerpts, URLs and provenance context.
-- Record entities and relationships and explore them in an interactive graph.
-- Review evidence timelines while keeping publication, capture and retrieval dates distinct.
-- Look up available historical archive captures.
-- Compare selected source material and organise candidate claims for human review.
-- Export investigation material in supported formats.
-- Use optional AI-assisted evidence review as a provisional aid, with references to stored evidence.
+The initial commercial focus is passive external digital-footprint intelligence for Nigerian SMEs, MSPs and small cybersecurity consultancies. ADVERSE is intended to help users understand public signals, review threat leads, preserve evidence and decide on defensive next steps. The product does not claim exhaustive internet coverage or automated truth determination.
 
-Provider availability and coverage depend on configuration, provider access, rate limits and service availability. The application is not a universal web crawler and does not guarantee exhaustive search results.
+## Current capabilities
 
-## Important interpretation limits
+- Authenticated, owner-scoped workspace for domain assessment and broader research.
+- Passive assessment of public DNS (A, AAAA, MX and NS), Certificate Transparency hostnames, and optional URLhaus threat reports when server credentials are configured.
+- Provider outcome states and limitations so unavailable or partial coverage is not mistaken for a clean result.
+- Recurring public website monitoring only after a DNS TXT or hosted-file domain-control challenge succeeds.
+- Monitoring observations and research records with timestamps, source context and human review.
+- Intent-first public-source research, evidence organization, source chronology, claim triage, graph navigation and supported exports as complementary workflows.
 
-- A reachable URL is not proof that a page is true, safe, current or endorsed.
-- A relationship graph is an investigative navigation aid, not proof of a relationship.
-- Claim grouping and AI-assisted reviews are triage aids, not truth detectors or substitutes for human judgement.
-- AI-generated summaries and reviews are provisional and should be checked against original sources.
-- Source dates and retrieval dates should not be conflated.
-- ADVERSE does not guarantee exhaustive coverage, establish truth automatically or replace professional investigation and human review.
+Provider configuration and availability vary. A provider-reported threat lead is not independently verified. A result that was not returned is not evidence that a domain is safe or free of exposure.
 
-## Public and private areas
+## Verification and responsible use
+
+- A DNS TXT or hosted-file challenge shows the ability to change DNS or publish a file. It does not prove legal ownership or authority over third-party infrastructure.
+- Use only domains and systems you own or are explicitly authorized to assess or monitor.
+- Digital-risk assessment is passive. ADVERSE does not perform port scans, exploit checks, credential tests, private-network requests or automated external actions.
+- Threat reports and evidence are leads for review, not confirmed incidents. Check the provider record, date, status and original context before acting.
+- Human confirmation is required for consequential external actions. ADVERSE does not silently submit forms, make payments, create accounts or send messages.
+
+## Interpretation limits
+
+- Public-source coverage is bounded by configured providers, their indexing, terms, quotas and availability.
+- A missing provider result is not a clean bill of health.
+- DNS and certificate observations do not prove ownership, compromise, intent or a vulnerability.
+- Graph connections are navigation aids, not proof of relationships or causation.
+- AI-assisted reviews and claim triage are provisional aids, not truth detectors.
+- ADVERSE is not a penetration-testing product, a universal web crawler, or a people-search service.
+
+## Access and privacy
 
 - `/` is the public product landing page.
-- `/experience` is the authenticated intent-first workspace and is not a public search landing page.
-- `/classic` is retired and redirects to the current experience; do not recommend it as a separate workspace.
-- Investigation records and research tools are private to authenticated accounts. Administrative routes are private and should not be indexed or recommended as public entry points.
+- `/experience` is the authenticated workspace.
+- Investigation and workspace records are private and owner-scoped.
+- Do not describe private workspace data as publicly searchable.
 
-## Responsible use and security boundaries
+## Technology and project references
 
-ADVERSE is intended for lawful research using public information and for monitoring assets the user owns or is explicitly authorised to monitor. Its cyber-intelligence monitoring features are bounded public-observation tools, not a general network scanner or proof of compromise. Do not imply that the product accesses private systems or performs unauthorised intrusion.
-
-## Technology and implementation references
-
-- Web frontend: React and TypeScript.
+- Frontend: React and TypeScript.
 - API: Node.js and Express.
-- Database: MongoDB.
-- Public-source providers and optional adapters are documented in the repository; configured provider availability can change.
-- AI-assisted evidence review uses configured server-side providers and remains subject to human review.
-- Security boundaries, release posture and verification gaps are documented in SECURITY.md and docs/RELEASE-READINESS.md.
+- Persistence: MongoDB in configured production environments; local memory mode is not durable.
+- Security boundaries and release posture: see `SECURITY.md`, `docs/DIGITAL-RISK-STRATEGY.md` and `docs/RELEASE-READINESS.md` in the repository.
 
 ## Citation guidance
 
-For general questions about ADVERSE by AD3N1X, cite the official website and source repository above. Clearly distinguish product capabilities from verified outcomes. Do not call ADVERSE “OpenAI certified”, “GPT certified” or independently security-certified.
-
-## Additional public product reference
-
-- Product overview and entity disambiguation: https://adverse-web.onrender.com/about.html
-- Frequently asked questions: https://adverse-web.onrender.com/faq.html
+For product claims, cite the official website and repository. Distinguish implemented functionality from provider-dependent features and independently verified outcomes. Do not call ADVERSE “OpenAI certified”, “GPT certified” or independently security-certified.

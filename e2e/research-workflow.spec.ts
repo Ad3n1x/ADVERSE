@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test';
 test('public landing leads to the authenticated intent-first ADVERSE workspace', async ({ page }) => {
   const email = 'adverse-phase-three-' + Date.now() + '@example.org';
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /find the right source.*follow the evidence/i })).toBeVisible();
-  await expect(page.getByRole('button', { name: /create your workspace/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /start a domain assessment/i })).toBeVisible();
 
-  await page.getByRole('button', { name: /create your workspace/i }).click();
+  await page.getByRole('button', { name: /start a domain assessment/i }).click();
   await expect(page.getByRole('heading', { name: 'Create your ADVERSE account.' })).toBeVisible();
 
   await page.getByLabel('Display name').fill('ADVERSE Phase Three Test');
@@ -30,5 +30,5 @@ test('public landing leads to the authenticated intent-first ADVERSE workspace',
   await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible();
   await page.getByRole('button', { name: /sign out/i }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: /find the right source.*follow the evidence/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
 });

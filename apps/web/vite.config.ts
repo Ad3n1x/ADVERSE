@@ -14,11 +14,11 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'pwa-icon-192.svg', 'pwa-icon-512.svg'],
       manifest: {
         id: '/',
-        name: 'ADVERSE — Public-Source Intelligence Workspace',
+        name: 'ADVERSE — Evidence-Led Digital Risk Intelligence',
         short_name: 'ADVERSE',
-        description: 'Investigate public sources, map connections, trace timelines, and organize evidence with transparent provenance.',
-        theme_color: '#080d12',
-        background_color: '#080d12',
+        description: 'Assess passive public-domain signals, review source-linked threat leads, and monitor verified domains with coverage and uncertainty visible.',
+        theme_color: '#07100f',
+        background_color: '#07100f',
         display: 'standalone',
         display_override: ['standalone', 'minimal-ui'],
         orientation: 'any',
@@ -55,5 +55,9 @@ export default defineConfig({
     })
   ],
   resolve: { dedupe: ['three'] },
-  server: { proxy: { '/api': 'http://localhost:4000' } }
+  server: {
+    host: '0.0.0.0',
+    allowedHosts: ['.e2b.app', 'localhost', '127.0.0.1'],
+    proxy: { '/api': 'http://localhost:4000' }
+  }
 });

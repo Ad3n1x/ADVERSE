@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('anonymous visitors are shown the public landing page on the experience route', async ({ page }) => {
   await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /find the right source/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
   await expect(page.getByText(/preparing your intelligence workspace/i)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toHaveCount(0);
   await expect(page.locator('.landing-nav-login')).toBeVisible();
@@ -23,7 +23,7 @@ test('a newly registered user enters the intent-first intelligence experience', 
 test('experience route keeps the public landing visible without a workspace loading screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /find the right source/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   await expect(page.getByText(/preparing your intelligence workspace/i)).toHaveCount(0);
