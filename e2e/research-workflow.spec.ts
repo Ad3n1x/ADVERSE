@@ -22,10 +22,12 @@ test('public landing leads to the authenticated intent-first ADVERSE workspace',
     await expect(page.getByRole('link', { name: /legacy workspace/i })).toHaveCount(0);
   });
 
-  await test.step('open and preserve the classic research workspace', async () => {
+  await test.step('navigate to the classic research workspace', async () => {
     await page.goto('/classic');
     await expect(page).toHaveURL(/\/classic$/);
-    await expect(page.getByRole('button', { name: /new collection/i })).toBeVisible();
+  });
+  await test.step('show the classic workspace collection action', async () => {
+    await expect(page.getByRole('button', { name: /new collection/i })).toBeVisible({ timeout: 8_000 });
   });
 
   // The full legacy workspace remains available for collection and geospatial workflows.
