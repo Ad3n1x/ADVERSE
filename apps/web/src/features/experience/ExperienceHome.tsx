@@ -11,7 +11,7 @@ import ExperienceDossierActions from './ExperienceDossierActions';
 import ExperienceRunHistoryPanel from './ExperienceRunHistoryPanel';
 import WorkspaceAccessDocuments from './WorkspaceAccessDocuments';
 import ExperienceSourceTimeline from './ExperienceSourceTimeline';
-import DigitalRiskAssessment from '../cyber/DigitalRiskAssessment';
+import DigitalRiskCommandCenter from './DigitalRiskCommandCenter';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
 import '../public-search/research-direction.css';
@@ -164,6 +164,7 @@ const intentCopy: Record<IntentKind, { title: string; description: string; steps
 };
 
 export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () => void; userEmail: string }) {
+  const [productView, setProductView] = useState(false);
   const [intent, setIntent] = useState('');
   const [activeIntent, setActiveIntent] = useState('');
   const [showDetails, setShowDetails] = useState(false);
@@ -771,6 +772,8 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
     openIntent(intent);
   }
 
+  if (!productView) return <DigitalRiskCommandCenter userEmail={userEmail} onLogout={onLogout} onOpenResearch={() => setProductView(true)} />;
+
   return (
     <main className="experience-shell">
       <div className="experience-ambient" aria-hidden="true">
@@ -788,7 +791,7 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
           <span>ADVERSE<small>BEYOND BROWSING</small></span>
         </a>
         <div className="experience-top-actions">
-          <span className="experience-mode"><i /> YOUR RESEARCH WORKSPACE</span>
+          <button className="experience-signout" type="button" onClick={() => setProductView(false)}>Risk overview</button><span className="experience-mode"><i /> YOUR RESEARCH WORKSPACE</span>
           <span className="experience-account" title={userEmail}>{userEmail}</span><button className="experience-signout" type="button" onClick={onLogout}>Sign out <LogOut size={14} /></button>
         </div>
       </header>
@@ -812,7 +815,7 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
           <button className="experience-submit" type="submit" disabled={!intent.trim()}>Investigate <ArrowRight size={16} /></button>
         </form>
         <div className="experience-input-foot"><span><Search size={12} /> Ask a question or tell us what you need.</span><span>Up to 500 characters</span></div>
-        <DigitalRiskAssessment />
+
 
         {!showDetails && <section className="experience-hero-scene" aria-label="Interactive 3D preview of connected research">
           <div className="experience-hero-scene-heading"><strong>Explore ADVERSE in 3D</strong><span>Move the map to see how sources and ideas connect.</span></div>
