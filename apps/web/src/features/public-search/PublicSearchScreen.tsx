@@ -171,7 +171,7 @@ export default function PublicSearchScreen({ onSignIn, onCreateAccount }: Props)
               {item.excerpt && <p>{item.excerpt}</p>}
               {item.imageUrl || item.thumbnailUrl ? <img className="public-result-image" src={item.imageUrl || item.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/> : null}
               <div className="public-result-host">{host || item.url}</div>
-              <div className="public-result-actions"><a href={item.url} target="_blank" rel="noopener noreferrer"><span>Inspect original</span><ExternalLink size={13}/></a><button type="button" onClick={onCreateAccount}><span>Save &amp; investigate</span><ArrowRight size={13}/></button></div>
+              <div className="public-result-actions"><a href={item.url} target="_blank" rel="noopener noreferrer"><span>Inspect original</span><ExternalLink size={13}/></a><button type="button" onClick={onCreateAccount}><span>Create workspace</span><ArrowRight size={13}/></button></div>
             </article>;
           })}</div> : <div className="public-search-empty"><div className="public-empty-icon"><Search size={20}/></div><h4>No results returned for this query</h4><p>Try a broader phrase, check the spelling, or choose another search type. An empty result does not establish that no public information exists.</p></div>}
           {results.length > 0 && <p className="public-results-footer">These are discovery leads, not verified identities or findings. Open the original sources and review their context before drawing conclusions.</p>}
