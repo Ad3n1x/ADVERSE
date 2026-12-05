@@ -11,8 +11,6 @@ import ExperienceDossierActions from './ExperienceDossierActions';
 import ExperienceRunHistoryPanel from './ExperienceRunHistoryPanel';
 import WorkspaceAccessDocuments from './WorkspaceAccessDocuments';
 import ExperienceSourceTimeline from './ExperienceSourceTimeline';
-import DigitalRiskAssessment from '../cyber/DigitalRiskAssessment';
-import SecurityStarterKit from '../public-search/SecurityStarterKit';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
 import '../public-search/research-direction.css';
@@ -31,9 +29,9 @@ const HISTORY_KEY = 'adverse.experience.history.v1';
 const HISTORY_LIMIT = 8;
 
 const examples = [
-  { icon: FileSearch, label: 'Research a topic', prompt: 'Research the latest advances in renewable energy storage' },
-  { icon: Workflow, label: 'Plan a project', prompt: 'Help me plan a new software project from idea to launch' },
-  { icon: Layers3, label: 'Compare options', prompt: 'Compare the best approaches for building a fast web application' },
+  { icon: FileSearch, label: 'Research a public person', prompt: 'Find public professional information about Ada Lovelace and show the original sources' },
+  { icon: Workflow, label: 'Trace a public event', prompt: 'Build a source-linked timeline of public reporting about a named event' },
+  { icon: Layers3, label: 'Map an organization', prompt: 'Find public information about an organization and its documented relationships' },
 ];
 
 type IntentPlan = {
@@ -795,10 +793,9 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
       </header>
 
       <section className="experience-hero">
-        <div className="experience-kicker"><Sparkles size={14} /> PRACTICAL DIGITAL SAFETY</div>
-        <h1>Protect your digital work.<br /><span>Clear evidence. Useful next steps.</span></h1>
-        <p className="experience-lede">Start with practical steps for accounts, devices, payments and backups. If you manage a website, review its bounded public signals. Use the evidence workspace for broader questions too.</p>
-        <SecurityStarterKit />
+        <div className="experience-kicker"><Sparkles size={14} /> PUBLIC-SOURCE RESEARCH</div>
+        <h1>Start with a lead.<br /><span>Follow the evidence.</span></h1>
+        <p className="experience-lede">Search available public indexes, inspect original sources, and organize source-linked evidence and relationships for human review. A name match is only a lead—not identity confirmation.</p>
 
         <form className="experience-intent-form" onSubmit={submit}>
           <div className="experience-input-icon"><Compass size={20} /></div>
@@ -807,14 +804,13 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
             id="adverse-intent"
             value={intent}
             onChange={event => setIntent(event.target.value)}
-            placeholder="Describe a risk, domain, or research question…"
+            placeholder="Search a public name, organization, event, or topic…"
             maxLength={500}
           />
           {intent && <button className="experience-clear" type="button" aria-label="Clear intent" onClick={() => setIntent('')}><X size={16} /></button>}
           <button className="experience-submit" type="submit" disabled={!intent.trim()}>Investigate <ArrowRight size={16} /></button>
         </form>
         <div className="experience-input-foot"><span><Search size={12} /> Ask a question or tell us what you need.</span><span>Up to 500 characters</span></div>
-        <DigitalRiskAssessment />
 
         {!showDetails && <section className="experience-hero-scene" aria-label="Interactive 3D preview of connected research">
           <div className="experience-hero-scene-heading"><strong>Explore ADVERSE in 3D</strong><span>Move the map to see how sources and ideas connect.</span></div>
@@ -826,7 +822,7 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
         {!showDetails ? (
           <>
           <div className="experience-examples">
-            <div className="experience-examples-label">START WITH AN EXAMPLE</div>
+            <div className="experience-examples-label">START A PUBLIC-SOURCE SEARCH</div>
             <div className="experience-example-grid">
               {examples.map(item => {
                 const Icon = item.icon;

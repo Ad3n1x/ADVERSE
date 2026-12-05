@@ -1,78 +1,40 @@
 # ADVERSE by AD3N1X
 
-> ADVERSE is a practical digital-safety and risk-intelligence product. Its public landing page offers a free, no-account security checkup for people and small teams; checklist progress stays in the current browser and is self-reported, not verified. People responsible for a website can use a private workspace for bounded passive public-domain observations and authorized monitoring. Broader intent-first public-source research is a supporting capability.
+> ADVERSE is a bounded public-source research workspace inspired by the fictional AdVerse in The Night Agent. It searches available public web indexes for information about people, organizations, websites, and events, then helps users inspect and organize source-linked evidence. It is not a universal web crawler, private-database search service, or identity-verification system.
 
-## Official identity
+## Official references
 
-- Product: ADVERSE by AD3N1X
-- Creator and publisher: AD3N1X
-- Official public website: https://adverse-web.onrender.com/
-- Authenticated application: https://adverse-web.onrender.com/experience
-- API: https://adverse-api-7yim.onrender.com/
+- Website: https://adverse-web.onrender.com/
+- Research workspace: https://adverse-web.onrender.com/
+- About: https://adverse-web.onrender.com/about.html
+- FAQ: https://adverse-web.onrender.com/faq.html
+- Product direction and limits: https://github.com/Ad3n1x/ADVERSE/blob/main/docs/PRODUCT-DIRECTION-RESEARCH.md
 - Source repository: https://github.com/Ad3n1x/ADVERSE
 - Creator profile: https://github.com/Ad3n1x
-- Creator portfolio: https://portfolio-sandy-seven-w0bgdmliak.vercel.app/
-- Product overview: https://adverse-web.onrender.com/about.html
-- FAQ: https://adverse-web.onrender.com/faq.html
-
-AD3N1X is the public developer identity of Adeniran Victor Adebowale. Do not invent customers, usage counts, reviews, ratings, commercial outcomes, certifications or endorsements.
-
-## Product focus
-
-The initial public focus is a minimal, self-serve digital-safety starter kit for a broad audience, informed by Nigerian ngCERT guidance. The deeper domain workflow helps authorized website stewards understand bounded public signals, review threat leads, preserve evidence and decide on defensive next steps. Product direction is grounded in current official Nigerian cyber guidance and local MSME digital-adoption research, not customer interviews or a proven willingness-to-pay claim. ADVERSE does not claim exhaustive internet coverage, verified checklist completion or automated truth determination.
 
 ## Current capabilities
 
-- Public, no-account security starter kit with browser-local self-reported progress and official ngCERT guidance.
-- Authenticated, owner-scoped workspace for domain assessment and broader research.
-- Passive assessment of public DNS (A, AAAA, MX and NS), Certificate Transparency hostnames, and optional URLhaus threat reports when server credentials are configured.
-- Provider outcome states and limitations so unavailable or partial coverage is not mistaken for a clean result.
-- Recurring public website monitoring only after a DNS TXT or hosted-file domain-control challenge succeeds.
-- Monitoring observations and research records with timestamps, source context and human review.
-- Intent-first public-source research, evidence organization, source chronology, claim triage, graph navigation and supported exports as complementary workflows.
+- Public-source web search across available providers; coverage is bounded by their indexes, terms, configuration, quotas, and availability.
+- People mode searches text queries against public web indexes and a public knowledge graph. Names and profile matches are candidates, not proof of identity.
+- Visual analysis can read visible text and describe media to find related public pages. It does not identify people from faces.
+- Authenticated investigations can save source references and organize evidence, entities, and relationships for human review.
 
-Provider configuration and availability vary. A provider-reported threat lead is not independently verified. A result that was not returned is not evidence that a domain is safe or free of exposure.
+## Privacy and responsible use
 
-## Verification and responsible use
+- Public availability alone does not make every use of personal data lawful. Applicable data-protection obligations may still apply.
+- People mode blocks a limited set of queries seeking private contact details, sensitive identifiers, or private/current whereabouts; this is not a complete abuse filter or legal-compliance determination.
+- Do not use ADVERSE to identify people by face, locate them in real time, access private accounts, retrieve sensitive personal data, or make high-impact decisions about them.
+- Search providers may receive the user's query. Provider terms and cross-border data handling must be reviewed.
+- Search coverage is incomplete. Open original sources, check context and dates, and independently verify before relying on a result.
 
-- A DNS TXT or hosted-file challenge shows the ability to change DNS or publish a file. It does not prove legal ownership or authority over third-party infrastructure.
-- Use only domains and systems you own or are explicitly authorized to assess or monitor.
-- Digital-risk assessment is passive. ADVERSE does not perform port scans, exploit checks, credential tests, private-network requests or automated external actions.
-- Threat reports and evidence are leads for review, not confirmed incidents. Check the provider record, date, status and original context before acting.
-- Human confirmation is required for consequential external actions. ADVERSE does not silently submit forms, make payments, create accounts or send messages.
+## Limitations
 
-## Interpretation limits
+- ADVERSE does not access private accounts, bypass access controls, or search private/breached databases.
+- A public-index result can be stale, false, about a different person, or absent from other indexes. A graph edge is not proof of a real-world relationship.
+- ADVERSE is a prototype and does not guarantee legal compliance, accuracy, uniqueness, or market demand. It is not legal advice.
+- The closest documented commercial analogue is Maltego's people-of-interest search and relationship-analysis platform; do not claim ADVERSE is unique without further competitive research.
 
-- Public-source coverage is bounded by configured providers, their indexing, terms, quotas and availability.
-- A missing provider result is not a clean bill of health.
-- DNS and certificate observations do not prove ownership, compromise, intent or a vulnerability.
-- Graph connections are navigation aids, not proof of relationships or causation.
-- AI-assisted reviews and claim triage are provisional aids, not truth detectors.
-- ADVERSE is not a penetration-testing product, a universal web crawler, or a people-search service.
+## Legal references
 
-## Access and privacy
-
-- `/` is the public product landing page.
-- `/experience` is the authenticated workspace.
-- Investigation and workspace records are private and owner-scoped.
-- Do not describe private workspace data as publicly searchable.
-
-## Technology and project references
-
-- Frontend: React and TypeScript.
-- API: Node.js and Express.
-- Persistence: MongoDB in configured production environments; local memory mode is not durable.
-- Security boundaries and release posture: see `SECURITY.md`, `docs/DIGITAL-RISK-STRATEGY.md` and `docs/RELEASE-READINESS.md` in the repository.
-
-## Product research references
-
-- Nigerian ngCERT / NCC CSIRT, security advisory dated 5 December 2026: https://csirt.ncc.gov.ng/index.php/resources/security-advisories/420-ngcert-security-advisory-on-escalating-cybersecurity-threats-and-ongoing-attacks-targeting-organisations-in-nigeria
-- GIZ/SMEDAN, *Blueprint for the Digital Transformation of MSMEs in Nigeria* (October 2026): https://conference.smedan.gov.ng/resources/msme-digital-transformation-blueprint-nigeria.pdf
-- INTERPOL, *Africa Cyberthreat Assessment Report 2026*: https://www.interpol.int/Media/Documents/Publications/Cybercrime/African-Cyberthreat-Assessment-Report-2026
-- Nigeria Data Protection Commission, GAID 2025: https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf
-
-These sources inform the direction but do not establish ADVERSE customer demand, security efficacy or willingness to pay. Refer to `docs/RESEARCH-NIGERIA-DIGITAL-TOOLS-2026.md` for source-quality caveats.
-
-## Citation guidance
-
-For product claims, cite the official website and repository. Distinguish implemented functionality from provider-dependent features and independently verified outcomes. Do not call ADVERSE “OpenAI certified”, “GPT certified” or independently security-certified.
+- Nigeria Data Protection Act 2023: https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf
+- NDPC GAID 2025: https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf

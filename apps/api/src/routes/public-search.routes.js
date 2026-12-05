@@ -2,6 +2,7 @@ import { analyzeVisualFrame } from '../services/media/visual-analysis.js';
 import { improvePublicSearchRanking } from '../services/search/relevance-ranking.js';
 import { findIndexedPublicResults, indexPublicSearchResults, suggestIndexedSearches } from '../services/search/public-search-index.js';
 import { filterAdvancedSearchResults, parseAdvancedSearch } from '../services/search/advanced-search.js';
+import { isRestrictedPeopleSearchQuery } from '../services/search/people-search-policy.js';
 
 export function registerPublicSearchRoutes(app, {
   limitProvider, wrap, sendError, validatePublicUrl, inspectPublicLink,
@@ -103,10 +104,36 @@ export function registerPublicSearchRoutes(app, {
     const type = String(req.query.type || 'all').trim().toLowerCase();
     if (q.length < 2) return sendError(res, 400, 'QUERY_REQUIRED', 'Enter at least two characters to search.');
     if (!['images', 'videos', 'people', 'all'].includes(type)) return sendError(res, 400, 'INVALID_MEDIA_TYPE', 'Choose images, videos, people, or all.');
+    if (type === 'people' && isRestrictedPeopleSearchQuery(q)) {
+      return sendError(res, 400, 'RESTRICTED_PEOPLE_QUERY', 'People search does not provide private contact details, sensitive identifiers, or private/current whereabouts. Search a public name, role, organization, or handle instead.');
+    }
+    if (type === 'people') {
+      const providerKeys = req.user ? await getUserProviderKeys(req.user.id) : {};
+      const [knowledgeGraph, publicWeb] = await Promise.all([
+        searchPeople(q).then(results => ({ results, error: null })).catch(error => ({ results: [], error: String(error?.message || 'request failed') })),
+        searchAllPublic(q, providerKeys).then(result => ({ results: Array.isArray(result?.results) ? result.results : [], meta: result?.meta || {}, error: result?.error || null })).catch(error => ({ results: [], meta: {}, error: String(error?.message || 'request failed') })),
+      ]);
+      const resultsByUrl = new Map();
+      for (const item of [...knowledgeGraph.results, ...publicWeb.results]) {
+        if (!item?.url || resultsByUrl.has(item.url)) continue;
+        resultsByUrl.set(item.url, item);
+      }
+      const results = [...resultsByUrl.values()].slice(0, 40);
+      const failedProviders = [
+        ...(knowledgeGraph.error ? [{ provider: 'Wikidata public knowledge graph', error: 'Provider unavailable.' }] : []),
+        ...(publicWeb.error ? [{ provider: 'Public web indexes', error: 'Provider unavailable.' }] : []),
+        ...(publicWeb.meta?.failedSearches ? [{ provider: 'Some public search providers', error: 'One or more provider searches were unavailable.' }] : []),
+      ];
+      return res.json({ data: results, meta: {
+        query: q, type, providers: ['Wikidata public knowledge graph', 'Available public web indexes'],
+        failedProviders, resultCount: results.length,
+        notice: 'People results are public-index matches for the words you searched, not proof that a page belongs to a particular person. ADVERSE does not identify people from faces or access private accounts. Use a lawful, specific purpose; public availability alone does not establish a lawful basis to process personal data. Avoid sensitive personal information and verify every result at its original source.',
+      } });
+    }
     const tasks = [];
     if (type === 'images' || type === 'all') tasks.push(['images', searchImages]);
     if (type === 'videos' || type === 'all') tasks.push(['videos', searchVideos]);
-    if (type === 'people' || type === 'all') tasks.push(['people', searchPeople]);
+    if (type === 'all') tasks.push(['people', searchPeople]);
     const settled = await Promise.all(tasks.map(async ([name, fn]) => {
       try { return { name, results: await fn(q), error: null }; }
       catch (error) { return { name, results: [], error: 'Provider unavailable: ' + String(error?.message || 'request failed') }; }

@@ -14,9 +14,9 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'pwa-icon-192.svg', 'pwa-icon-512.svg'],
       manifest: {
         id: '/',
-        name: 'ADVERSE — Evidence-Led Digital Risk Intelligence',
+        name: 'ADVERSE — Public-Source Research',
         short_name: 'ADVERSE',
-        description: 'Assess passive public-domain signals, review source-linked threat leads, and monitor verified domains with coverage and uncertainty visible.',
+        description: 'Search available public indexes and organize source-linked evidence about people, organizations, websites, and events.',
         theme_color: '#07100f',
         background_color: '#07100f',
         display: 'standalone',

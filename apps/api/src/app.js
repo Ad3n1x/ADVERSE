@@ -43,7 +43,12 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy:{policy:'cross-origin'} }));
 const allowedWebOrigins = () => String(process.env.WEB_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173')).split(',').map(value => value.trim()).filter(Boolean);
-app.use(cors({ origin(origin, callback) { if (!origin || allowedWebOrigins().includes(origin)) return callback(null, true); return callback(null, false); }, credentials: true }));
+const isAllowedWebOrigin = origin => {
+  if (allowedWebOrigins().includes(origin)) return true;
+  if (process.env.NODE_ENV !== 'production' && /^https:\/\/\d+-[a-z0-9-]+\.e2b\.app$/i.test(String(origin || ''))) return true;
+  return false;
+};
+app.use(cors({ origin(origin, callback) { if (!origin || isAllowedWebOrigin(origin)) return callback(null, true); return callback(null, false); }, credentials: true }));
 app.use(express.json({ limit:'512kb' }));
 app.use((req,res,next)=>{const started=Date.now();res.on('finish',()=>{if(res.statusCode>=500)console.error(JSON.stringify({event:'request_error',method:req.method,path:req.path,status:res.statusCode,durationMs:Date.now()-started}));});next();});
 const id=()=>crypto.randomUUID();
@@ -85,7 +90,7 @@ function requireAuth(req,res,next){
   const cookie = cookieToken(req);
   const unsafeMethod = !['GET','HEAD','OPTIONS'].includes(req.method.toUpperCase());
   const origin = req.get('origin');
-  if (cookie && unsafeMethod && origin && !allowedWebOrigins().includes(origin)) return sendError(res,403,'ORIGIN_NOT_ALLOWED','This request origin is not allowed to modify the workspace.');
+  if (cookie && unsafeMethod && origin && !isAllowedWebOrigin(origin)) return sendError(res,403,'ORIGIN_NOT_ALLOWED','This request origin is not allowed to modify the workspace.');
   const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const user = verifyToken(cookie || bearer);
   if (!user) return sendError(res,401,'AUTH_REQUIRED','Sign in to access this workspace.');

@@ -81,6 +81,14 @@ test('public media search rejects unsupported media types', async () => withServ
   assert.equal((await response.json()).error.code, 'INVALID_MEDIA_TYPE');
 }));
 
+test('people search blocks private contact and location requests before calling providers', async () => withServer(async base => {
+  for (const query of ['Amina Yusuf home address', 'Amina Yusuf current location', 'person@example.com']) {
+    const response = await fetch(base + '/api/v1/public-search/media?q=' + encodeURIComponent(query) + '&type=people');
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, 'RESTRICTED_PEOPLE_QUERY');
+  }
+}));
+
 test('link safety signals explain technical indicators without declaring a site malicious', () => {
   const http = inspectPublicLink('http://example.org/path');
   assert.equal(http.transport, 'HTTP');
