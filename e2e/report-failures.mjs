@@ -11,7 +11,7 @@ function visit(suite) {
       const result = [...(test.results || [])].reverse().find(item => item.status === 'failed' || item.status === 'timedOut');
       if (test.status !== 'unexpected' && !result) continue;
       const error = result?.errors?.[0] || {};
-      failures.push({ file: spec.file || suite.file || 'e2e', line: spec.line || 1, title: spec.title, message: String(error.message || test.status || 'Browser test failed').split('\n')[0].slice(0, 500) });
+      failures.push({ file: spec.file || suite.file || 'e2e', line: spec.line || 1, title: spec.title, message: String(error.message || test.status || 'Browser test failed').split('\n').slice(0, 8).join(' | ').slice(0, 1800) });
     }
   }
   for (const child of suite.suites || []) visit(child);
