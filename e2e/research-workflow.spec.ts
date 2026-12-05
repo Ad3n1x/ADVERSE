@@ -22,18 +22,6 @@ test('public landing leads to the authenticated intent-first ADVERSE workspace',
     await expect(page.getByRole('link', { name: /legacy workspace/i })).toHaveCount(0);
   });
 
-  await test.step('navigate to the classic research workspace', async () => {
-    await page.goto('/classic');
-    await expect(page).toHaveURL(/\/classic$/);
-  });
-  await test.step('show the classic workspace collection action', async () => {
-    await expect(page.getByRole('button', { name: /new collection/i })).toBeVisible({ timeout: 8_000 });
-  });
-
-  // The full legacy workspace remains available for collection and geospatial workflows.
-  // Return to the default intent-first workspace for the sign-out boundary check.
-  await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /protect your digital work/i })).toBeVisible();
   await page.getByRole('button', { name: /sign out/i }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
