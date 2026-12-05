@@ -11,6 +11,7 @@ test('anonymous visitors are shown the public landing page on the experience rou
 
 test('a newly registered user enters the intent-first intelligence experience', async ({ page }) => {
   const email = 'adverse-experience-' + Date.now() + '@example.org';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockWorkspaceSession(page);
   await test.step('register an account and open the authenticated experience', async () => {
     await page.goto('/');
@@ -121,6 +122,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   });
 
   const email = 'adverse-review-' + Date.now() + '@example.org';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await test.step('register an account and open the authenticated experience', async () => {
     await page.goto('/');
     await page.locator('.safety-domain-actions .landing-primary').click();

@@ -1,28 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { mockWorkspaceSession } from './mock-session';
 
-test('public landing leads to the authenticated intent-first ADVERSE workspace', async ({ page }) => {
-  const email = 'adverse-phase-three-' + Date.now() + '@example.org';
-  await mockWorkspaceSession(page);
+test('public landing opens the no-account practical safety checkup', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
-  await expect(page.locator('.safety-domain-actions .landing-primary')).toBeVisible();
-
-  await test.step('register and verify the default authenticated experience', async () => {
-    await page.locator('.safety-domain-actions .landing-primary').click();
-    await expect(page.getByRole('heading', { name: 'Create your ADVERSE account.' })).toBeVisible();
-    await page.getByLabel('Display name').fill('ADVERSE Phase Three Test');
-    await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password').fill('adverse-phase-three-test-password-123');
-    await page.locator('button.auth-submit').click();
-    await expect(page).toHaveURL(/\/experience$/);
-    await expect(page.getByRole('heading', { name: /protect your digital work/i })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByLabel('What do you want to accomplish?')).toBeVisible();
-    await expect(page.getByRole('button', { name: /sign out/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /legacy workspace/i })).toHaveCount(0);
-  });
-
-  await page.getByRole('button', { name: /sign out/i }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
+  await page.getByRole('button', { name: /start the free checkup/i }).click();
+  await expect(page.getByRole('heading', { name: 'A practical security checkup.' })).toBeInViewport();
+  await expect(page.getByText(/no account needed\. your checklist progress stays in this browser/i)).toBeVisible();
 });
