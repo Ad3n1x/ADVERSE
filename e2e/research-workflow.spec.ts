@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { mockWorkspaceSession } from './mock-session';
 
 test('public landing leads to the authenticated intent-first ADVERSE workspace', async ({ page }) => {
   const email = 'adverse-phase-three-' + Date.now() + '@example.org';
+  await mockWorkspaceSession(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
   await expect(page.locator('.safety-domain-actions .landing-primary')).toBeVisible();

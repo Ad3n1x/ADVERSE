@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from './mock-session';
 
 test('anonymous visitors are shown the public landing page on the experience route', async ({ page }) => {
   await page.goto('/experience');
@@ -10,6 +11,7 @@ test('anonymous visitors are shown the public landing page on the experience rou
 
 test('a newly registered user enters the intent-first intelligence experience', async ({ page }) => {
   const email = 'adverse-experience-' + Date.now() + '@example.org';
+  await mockWorkspaceSession(page);
   await page.goto('/');
   await page.locator('.safety-domain-actions .landing-primary').click();
   await page.getByLabel('Display name').fill('ADVERSE Experience Test');
@@ -34,6 +36,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   let savedSources: any[] = [];
   let savedClaims: any[] = [];
   let savedRuns: any[] = [];
+  await mockWorkspaceSession(page);
 
   await page.route('**/api/v1/experience/resolve', async route => {
     await route.fulfill({
