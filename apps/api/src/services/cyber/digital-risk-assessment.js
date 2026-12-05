@@ -62,6 +62,46 @@ function withTimeout(promise, milliseconds, label) {
   });
 }
 
+export async function readBoundedText(response, maximumBytes, providerName) {
+  const declaredLength = Number(response.headers.get('content-length') || 0);
+  if (declaredLength > maximumBytes) throw new Error(providerName + ' response exceeded the safe size limit.');
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maximumBytes) throw new Error(providerName + ' response exceeded the safe size limit.');
+    return text;
+  }
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maximumBytes) {
+        await reader.cancel();
+        throw new Error(providerName + ' response exceeded the safe size limit.');
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock?.();
+  }
+}
+
+const DNS_NO_DATA_CODES = new Set(['ENODATA', 'ENOTFOUND', 'ENODOMAIN', 'ENONAME']);
+
+export function classifyDnsLookupError(error) {
+  return DNS_NO_DATA_CODES.has(String(error?.code || '')) ? 'no-data' : 'unavailable';
+}
+
+export function dnsProviderStatus(failedLookupCount, lookupCount = 4) {
+  if (failedLookupCount <= 0) return 'complete';
+  return failedLookupCount >= lookupCount ? 'unavailable' : 'partial';
+}
+
 async function lookupDns(domain) {
   const types = [
     ['A', () => dns.resolve4(domain)],
@@ -69,6 +109,7 @@ async function lookupDns(domain) {
     ['MX', () => dns.resolveMx(domain)],
     ['NS', () => dns.resolveNs(domain)],
   ];
+  const failures = [];
   const settled = await Promise.all(types.map(async ([type, lookup]) => {
     try {
       const records = await withTimeout(lookup(), 4500, type);
@@ -78,12 +119,13 @@ async function lookupDns(domain) {
           : String(record),
       )];
     } catch (error) {
-      const code = String(error?.code || '');
-      if (['ENODATA', 'ENOTFOUND', 'ENODOMAIN', 'ENONAME'].includes(code)) return [type, []];
+      if (classifyDnsLookupError(error) === 'unavailable') failures.push(type);
       return [type, []];
     }
   }));
-  return Object.fromEntries(settled);
+  const records = Object.fromEntries(settled);
+  const status = dnsProviderStatus(failures.length, types.length);
+  return { records, status, unavailableRecordTypes: failures };
 }
 
 async function fetchCertificateTransparency(domain) {
@@ -94,8 +136,7 @@ async function fetchCertificateTransparency(domain) {
     signal: AbortSignal.timeout(9000),
   });
   if (!response.ok) throw new Error('Certificate Transparency returned HTTP ' + response.status);
-  const body = await response.text();
-  if (body.length > MAX_CERTIFICATE_RESPONSE) throw new Error('Certificate Transparency response exceeded the safe size limit.');
+  const body = await readBoundedText(response, MAX_CERTIFICATE_RESPONSE, 'Certificate Transparency');
   let records;
   try { records = JSON.parse(body); } catch { throw new Error('Certificate Transparency returned an unreadable response.'); }
   const names = extractCertificateNames(records, domain);
@@ -117,10 +158,13 @@ async function lookupUrlhaus(domain) {
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error('URLhaus returned HTTP ' + response.status);
-  const payload = await response.json();
+  const body = await readBoundedText(response, 1_000_000, 'URLhaus');
+  let payload;
+  try { payload = JSON.parse(body); } catch { throw new Error('URLhaus returned an unreadable response.'); }
   if (payload.query_status === 'no_results') return { status: 'complete', matches: [] };
   if (payload.query_status !== 'ok') throw new Error('URLhaus returned status ' + String(payload.query_status || 'unknown'));
   const matches = (Array.isArray(payload.urls) ? payload.urls : []).slice(0, 20).map(item => ({
+    id: String(item.id || ''),
     url: String(item.url || ''),
     threat: String(item.threat || 'unknown'),
     dateAdded: String(item.date_added || ''),
@@ -146,22 +190,25 @@ export async function assessPublicDomain(input) {
   const findings = [];
   const providers = [];
   if (dnsResult.status === 'fulfilled') {
-    const records = dnsResult.value;
+    const { records, status, unavailableRecordTypes } = dnsResult.value;
     const addressCount = (records.A || []).length + (records.AAAA || []).length;
     const mailCount = (records.MX || []).length;
     const nsCount = (records.NS || []).length;
-    providers.push({ name: 'Public DNS', status: 'complete' });
+    providers.push({
+      name: 'Public DNS',
+      status,
+      ...(unavailableRecordTypes.length ? { note: 'Could not retrieve ' + unavailableRecordTypes.join(', ') + ' record type(s); absence of those records is unknown.' } : {}),
+    });
     if (addressCount || mailCount || nsCount) {
       findings.push({
         id: 'dns-records', type: 'asset-inventory', severity: 'info',
         title: 'Public DNS records discovered',
         summary: addressCount + ' address record(s), ' + mailCount + ' mail exchanger(s), and ' + nsCount + ' name server(s) were returned.',
-        details: records, source: 'Google Public DNS is not used for this lookup; records are resolved through the configured DNS resolver.',
-        sourceUrl: 'https://dns.google/',
+        details: records, source: 'Configured system DNS resolver at assessment time; the resolver identity is not exposed, and these observations do not establish ownership.',
       });
     }
   } else {
-    providers.push({ name: 'Public DNS', status: 'unavailable' });
+    providers.push({ name: 'Public DNS', status: 'unavailable', note: 'The DNS lookup could not be completed.' });
   }
 
   if (certificateResult.status === 'fulfilled') {
@@ -186,10 +233,12 @@ export async function assessPublicDomain(input) {
     for (const [index, match] of threatResult.value.matches.entries()) {
       findings.push({
         id: 'urlhaus-' + index, type: 'threat-intelligence', severity: 'high',
-        title: 'Known malicious URL associated with this domain',
-        summary: 'URLhaus lists a URL on this domain as ' + match.threat + '. Verify the original record before taking action.',
+        title: 'URLhaus threat report associated with this domain',
+        summary: 'URLhaus classifies a URL on this domain as ' + match.threat + '. This is a provider-reported lead, not an independently confirmed incident.',
+        severityRationale: 'High triage priority because the threat-intelligence provider reports a malicious URL; confirm its date, current status, and relevance before responding.',
+        confidence: 'Provider-reported; not independently verified.',
         details: match, source: 'URLhaus',
-        sourceUrl: 'https://urlhaus.abuse.ch/browse/',
+        sourceUrl: /^\d+$/.test(match.id) ? 'https://urlhaus.abuse.ch/url/' + match.id + '/' : 'https://urlhaus.abuse.ch/browse/',
       });
     }
     if (threatResult.value.status === 'complete' && threatResult.value.matches.length === 0) {
@@ -204,17 +253,19 @@ export async function assessPublicDomain(input) {
     providers.push({ name: 'URLhaus', status: 'unavailable' });
   }
 
-  const successfulProviders = providers.filter(provider => ['complete', 'not_configured'].includes(provider.status)).length;
+  const respondingProviders = providers.filter(provider => ['complete', 'partial', 'not_configured'].includes(provider.status)).length;
+  const partialDns = providers.find(provider => provider.name === 'Public DNS' && provider.status === 'partial');
   return {
     domain,
     assessedAt,
     findings,
     providers,
-    coverage: successfulProviders + ' of ' + providers.length + ' provider checks completed or explicitly not configured.',
+    coverage: respondingProviders + ' of ' + providers.length + ' provider checks completed or explicitly reported partial/unconfigured status.',
     limitations: [
       'This is passive public-source intelligence, not a penetration test or vulnerability scan.',
       'Certificate hostnames and DNS records are inventory clues, not proof of compromise.',
       'A provider returning no match is not proof that a domain is safe or free of exposure.',
+      ...(partialDns ? [partialDns.note] : []),
       'URLhaus reputation lookup requires the optional URLHAUS_AUTH_KEY server setting.',
       'Only domains you own or are authorised to assess should be added to ongoing monitoring.',
     ],
