@@ -121,24 +121,11 @@ export default function PublicSearchScreen({ onSignIn, onCreateAccount }: Props)
       <nav aria-label="Main navigation"><a href="#try-search">Try a search</a><a href="#how-it-works">How it works</a><a href="#responsible-use">Responsible use</a><button className="landing-nav-login" onClick={onSignIn}>Sign in <ArrowRight size={15}/></button></nav>
     </header>
 
-    <section className="landing-hero landing-risk-hero safety-hero">
-      <div className="landing-hero-copy">
-        <span className="landing-kicker"><span className="landing-live-dot"/> PUBLIC SOURCES · TRACEABLE EVIDENCE</span>
-        <h1>Start with a lead.<br/><em>Follow the evidence.</em></h1>
-        <p className="landing-lede">Search available public indexes, inspect original sources, and organize source-linked evidence and relationships for human review. A name match is a lead—not identity confirmation.</p>
-        <div className="landing-actions"><a className="landing-primary" href="#try-search">Try public search <Search size={16}/></a><button className="landing-secondary" onClick={onCreateAccount}>Open a research workspace <ArrowRight size={16}/></button></div>
-        <p className="landing-access-note"><LockKeyhole size={14}/> Search providers may receive your query. Coverage is bounded and results can be wrong.</p>
-      </div>
-      <section className="landing-preview landing-risk-preview landing-preview-immersive" aria-label="Interactive ADVERSE research graph">
-        <ResearchScenePreview/>
-      </section>
-    </section>
-
     <section className="public-search-console" id="try-search" aria-labelledby="public-search-title">
       <div className="public-search-heading">
         <span className="landing-kicker"><Radar size={14}/> LIVE PUBLIC-INDEX SEARCH</span>
-        <h2 id="public-search-title">Try a search. Inspect the sources.</h2>
-        <p>Start with a public name, role, organization, event, or topic. You can search before creating an account.</p>
+        <h2 id="public-search-title">Search public sources</h2>
+        <p>Find source-linked leads about people, organizations, events, and topics—then inspect the original pages.</p>
       </div>
       <div className="public-search-workbench">
         <div className="public-search-modebar" role="group" aria-label="Search type">
@@ -177,6 +164,19 @@ export default function PublicSearchScreen({ onSignIn, onCreateAccount }: Props)
           {results.length > 0 && <p className="public-results-footer">These are discovery leads, not verified identities or findings. Open the original sources and review their context before drawing conclusions.</p>}
         </>}
         {!busy && !searchedQuery && !error && <div className="public-search-idle"><span className="public-idle-pulse"><Network size={18}/></span><div><b>Your research starts here</b><small>Search results appear in this workspace for source-by-source review.</small></div><span>NO ACCOUNT REQUIRED</span></div>}
+      </section>
+    </section>
+
+    <section className="landing-hero landing-risk-hero safety-hero">
+      <div className="landing-hero-copy">
+        <span className="landing-kicker"><span className="landing-live-dot"/> PUBLIC SOURCES · TRACEABLE EVIDENCE</span>
+        <h1>Start with a lead.<br/><em>Follow the evidence.</em></h1>
+        <p className="landing-lede">Search available public indexes, inspect original sources, and organize source-linked evidence and relationships for human review. A name match is a lead—not identity confirmation.</p>
+        <div className="landing-actions"><a className="landing-primary" href="#try-search">Try public search <Search size={16}/></a><button className="landing-secondary" onClick={onCreateAccount}>Open a research workspace <ArrowRight size={16}/></button></div>
+        <p className="landing-access-note"><LockKeyhole size={14}/> Search providers may receive your query. Coverage is bounded and results can be wrong.</p>
+      </div>
+      <section className="landing-preview landing-risk-preview landing-preview-immersive" aria-label="Interactive ADVERSE research graph">
+        <ResearchScenePreview/>
       </section>
     </section>
 

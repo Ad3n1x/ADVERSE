@@ -4,6 +4,7 @@ test('public landing explains ADVERSE public-source research and responsible-use
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /start with a lead/i })).toBeVisible();
   await expect(page.getByRole('heading', { name: /follow the evidence/i })).toBeVisible();
+  await expect(page.getByLabel('Search public information')).toBeInViewport();
   await expect(page.getByText(/personal data can remain protected when publicly available/i)).toBeVisible();
   await expect(page.getByText(/does not identify people from faces/i)).toBeVisible();
   await expect(page.locator('.landing-nav-login')).toBeVisible();
