@@ -16,7 +16,7 @@
 
 ## What this record means
 
-This record summarizes repository changes and observed deployment/test evidence. It is not an OpenAI-issued certificate, endorsement, security audit, or guarantee of correctness. OpenAI has not independently reviewed or certified ADVERSE through this document.
+This record summarizes repository changes and observed deployment/test evidence. It is not an AI-provider certificate, endorsement, security audit, or guarantee of correctness. No AI provider has independently reviewed or certified ADVERSE through this document.
 
 ## Latest product milestone — deployed on Render
 
@@ -93,7 +93,7 @@ Do not narrow the Atlas access list until the production database cluster and Re
 
 **Current recommendation: deployed beta / controlled testing.** Phases 4–10 are implemented and live, and the latest build, API, browser, quality and automated security workflows passed. Broad production readiness remains blocked on the operational and independent-review gates above.
 
-Do not describe ADVERSE as “GPT-6 certified” or “OpenAI certified.” A truthful description is: **“Built with GPT-6 assistance; verification evidence is published in the repository.”**
+Do not describe ADVERSE as certified by an AI provider unless an independent certification has actually been issued. A truthful description is: **“Built with AI-assisted engineering; verification evidence is published in the repository.”**
 
 ## Reproducible evidence
 

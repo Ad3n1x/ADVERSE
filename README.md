@@ -1,8 +1,8 @@
 # ADVERSE
 
-**ADVERSE — Digital risk intelligence. Discover the exposure. Follow the evidence.**
+**ADVERSE — Public-source intelligence. Follow the lead. Keep the evidence.**
 
-ADVERSE is a practical digital-safety and risk-intelligence product built by AD3N1X. The public landing page begins with a free, no-account security checkup for people and small teams; checklist progress is stored only in the current browser and is self-reported, not verified. People responsible for websites can create a private workspace for bounded passive domain observations and authorized monitoring. ADVERSE also retains source provenance, evidence review and broader intent-first research as supporting capabilities. The interactive 3D scene is illustrative and optional, never a live scan. The legacy `/classic` workspace has been retired. ADVERSE does not provide a security certification, legal-compliance determination, exhaustive internet coverage or automated truth authority. See [the product vision](docs/PRODUCT-VISION.md), [Nigeria digital-tools research](docs/RESEARCH-NIGERIA-DIGITAL-TOOLS-2026.md) and [digital-safety strategy](docs/DIGITAL-RISK-STRATEGY.md) for scope, evidence quality and validation boundaries.
+ADVERSE is a public-source research workspace: search available public indexes for information about people, organizations, websites, and events, then inspect original sources and organize evidence and relationships. The direction is inspired by the fictional AdVerse in *The Night Agent*, but ADVERSE is a bounded research tool—not a universal web crawler or an identity-verification system. Publicly available personal data may still be protected by applicable law; the product does not provide legal advice or guarantee that a user's purpose is lawful. People search uses text queries and public indexes, not facial identification, private accounts, or real-time location tracking. See [the product vision](docs/PRODUCT-VISION.md), [product-direction research](docs/PRODUCT-DIRECTION-RESEARCH.md), and [SECURITY.md](SECURITY.md) for scope and safeguards.
 
 ## Creator and official links
 
@@ -20,7 +20,7 @@ These links identify the product, its creator, and the canonical source reposito
 
 ## Engineering transparency
 
-ADVERSE is developed with AI-assisted engineering, including GPT-6 assistance. This is not an OpenAI-issued certification or endorsement. See the [release-readiness record](docs/RELEASE-READINESS.md) for implementation notes, deployment evidence, outstanding verification gates, and reproducible checks. The [competitive research and premium hardening plan](docs/COMPETITIVE-RESEARCH-AND-PREMIUM-UPGRADE.md) documents product benchmarks, design principles, and the prioritized roadmap. Security reports and responsible-use boundaries are described in [SECURITY.md](SECURITY.md).
+ADVERSE is developed with AI-assisted engineering. This is not an AI provider certification or endorsement. See the [release-readiness record](docs/RELEASE-READINESS.md) for implementation notes, deployment evidence, outstanding verification gates, and reproducible checks. The [competitive research and premium hardening plan](docs/COMPETITIVE-RESEARCH-AND-PREMIUM-UPGRADE.md) documents product benchmarks, design principles, and the prioritized roadmap. Security reports and responsible-use boundaries are described in [SECURITY.md](SECURITY.md).
 
 ## Product access and workflow
 
@@ -31,6 +31,12 @@ ADVERSE is developed with AI-assisted engineering, including GPT-6 assistance. T
 - Original source URLs, source-attributed dates, evidence records, and provenance context are retained so researchers can review where information came from.
 - Link reachability is an access signal, not proof that a page is true, safe, current, or endorsed.
 
+## People and public-profile search
+
+People mode combines public knowledge-graph entries with results from available public web indexes. It is text-query discovery only: matching names or profiles are candidates, not identity confirmation. The image/video workflow searches related visual descriptions and visible text; it does not identify people from faces. ADVERSE does not access private accounts, private/breached databases, or current/private whereabouts. A limited query filter blocks some requests for private contact details and sensitive identifiers; it is not a comprehensive abuse filter.
+
+Search queries may be sent to external search providers and, where configured, AI services. Public availability alone does not make all processing or reuse lawful. Nigeria's Data Protection Act 2023 and other applicable laws may apply; ADVERSE does not provide legal advice or certify compliance. Review the full [responsible-use and privacy direction](docs/PRODUCT-DIRECTION-RESEARCH.md) before using personal-data search.
+
 ## Investigation workspace
 
 - Responsive React + TypeScript workspace with private researcher accounts.
@@ -39,6 +45,8 @@ ADVERSE is developed with AI-assisted engineering, including GPT-6 assistance. T
 - Search-result coverage snapshot showing hostname diversity, publisher labels, represented providers, publication-date coverage, and research gaps without presenting a credibility score.
 - Evidence provenance with original/canonical URLs, explicitly scoped SHA-256 excerpt hashes, a human review checklist, bounded review history, and integrity-aware JSON/CSV/PDF exports.
 - Federated public-source search across Wikipedia, Crossref scholarly works, OpenAlex research metadata, GDELT Global News, Google News RSS, Wikidata, plus optional adapters for Brave Search, Bing Web Search, Google Programmable Search, SerpAPI, Tavily, Exa, NewsAPI, Reddit Search, and YouTube Data API. Optional adapters activate when their server-side credentials are configured. Provider runs are isolated; coverage remains bounded and is not whole-web search or a universal web crawler.
+- People/profile search combines public knowledge-graph matches with available public web-index results. It is a text-query discovery feature: similar names are not identity confirmation. Sensitive personal-data and private/current-whereabouts queries are blocked in this mode; this is a limited product guardrail, not a compliance guarantee.
+- Visual search describes user-supplied media and searches for related public pages/media. It does not identify people from faces or assert that a visually similar result is the same person.
 - Internet Archive Wayback CDX capture lookup, timestamped snapshots, and heuristic archived-text comparison.
 - Passive public DNS lookup through Google Public DNS-over-HTTPS plus Certificate Transparency history from crt.sh when available.
 - Optional OpenCorporates lookup when a server-side API token and suitable provider access are configured.
