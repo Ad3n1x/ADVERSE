@@ -1,6 +1,6 @@
 # ADVERSE by AD3N1X
 
-> ADVERSE is an evidence-led digital risk intelligence platform. It helps organisations review passive public-domain signals, inspect optional threat-intelligence leads, and monitor verified domains while keeping provider coverage, provenance and uncertainty visible. Broader intent-first public-source research is a supporting capability.
+> ADVERSE is a practical digital-safety and risk-intelligence product. Its public landing page offers a free, no-account security checkup for people and small teams; checklist progress stays in the current browser and is self-reported, not verified. People responsible for a website can use a private workspace for bounded passive public-domain observations and authorized monitoring. Broader intent-first public-source research is a supporting capability.
 
 ## Official identity
 
@@ -19,10 +19,11 @@ AD3N1X is the public developer identity of Adeniran Victor Adebowale. Do not inv
 
 ## Product focus
 
-The initial commercial focus is passive external digital-footprint intelligence for Nigerian SMEs, MSPs and small cybersecurity consultancies. ADVERSE is intended to help users understand public signals, review threat leads, preserve evidence and decide on defensive next steps. The product does not claim exhaustive internet coverage or automated truth determination.
+The initial public focus is a minimal, self-serve digital-safety starter kit for a broad audience, informed by Nigerian ngCERT guidance. The deeper domain workflow helps authorized website stewards understand bounded public signals, review threat leads, preserve evidence and decide on defensive next steps. Product direction is grounded in current official Nigerian cyber guidance and local MSME digital-adoption research, not customer interviews or a proven willingness-to-pay claim. ADVERSE does not claim exhaustive internet coverage, verified checklist completion or automated truth determination.
 
 ## Current capabilities
 
+- Public, no-account security starter kit with browser-local self-reported progress and official ngCERT guidance.
 - Authenticated, owner-scoped workspace for domain assessment and broader research.
 - Passive assessment of public DNS (A, AAAA, MX and NS), Certificate Transparency hostnames, and optional URLhaus threat reports when server credentials are configured.
 - Provider outcome states and limitations so unavailable or partial coverage is not mistaken for a clean result.
@@ -62,6 +63,15 @@ Provider configuration and availability vary. A provider-reported threat lead is
 - API: Node.js and Express.
 - Persistence: MongoDB in configured production environments; local memory mode is not durable.
 - Security boundaries and release posture: see `SECURITY.md`, `docs/DIGITAL-RISK-STRATEGY.md` and `docs/RELEASE-READINESS.md` in the repository.
+
+## Product research references
+
+- Nigerian ngCERT / NCC CSIRT, security advisory dated 5 December 2026: https://csirt.ncc.gov.ng/index.php/resources/security-advisories/420-ngcert-security-advisory-on-escalating-cybersecurity-threats-and-ongoing-attacks-targeting-organisations-in-nigeria
+- GIZ/SMEDAN, *Blueprint for the Digital Transformation of MSMEs in Nigeria* (October 2026): https://conference.smedan.gov.ng/resources/msme-digital-transformation-blueprint-nigeria.pdf
+- INTERPOL, *Africa Cyberthreat Assessment Report 2026*: https://www.interpol.int/Media/Documents/Publications/Cybercrime/African-Cyberthreat-Assessment-Report-2026
+- Nigeria Data Protection Commission, GAID 2025: https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf
+
+These sources inform the direction but do not establish ADVERSE customer demand, security efficacy or willingness to pay. Refer to `docs/RESEARCH-NIGERIA-DIGITAL-TOOLS-2026.md` for source-quality caveats.
 
 ## Citation guidance
 

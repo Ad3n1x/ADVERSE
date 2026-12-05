@@ -70,3 +70,11 @@ The detailed status and closure criteria for the proposed extension are tracked 
 - Research workspaces accept text/plain documents only (50 KB per file, maximum 10 per workspace) with SHA-256 provenance and duplicate detection. The Experience workspace UI supports upload, list, download, and deletion. PDF and Office files are rejected until isolated parsing and scanning are available.
 - The 3D evidence graph now exposes an expandable keyboard-operable text alternative for entities, sources, and relationships.
 - Claim analysis now flags highly similar stored excerpts across different hostnames as possible syndication/shared-origin leads. It does not declare copying or source independence.
+
+## Public digital-safety product rebuild — 5 December 2026
+
+- The public landing now leads with a no-account, browser-local five-step security checkup, optional guidance for work-device teams and business-domain email, and a secondary private passive-domain workflow.
+- `SecurityStarterKit.tsx` stores only the user's self-reported completion IDs in localStorage. It sends no checklist state to the API and labels completion as a reminder, not an ADVERSE-verified control.
+- The 3D experience is a scroll-driven story: the pinned Three.js/WebGL procedural globe highlights the active scope/signal/review node as the reader progresses through five narrative steps. It uses an atmospheric shader, orbit rings, animated signal particles, camera drag/zoom, pause/reset/simplified controls and an accessible node list. It is explicitly illustrative, not a live scan; the heavyweight scene mounts only as the story approaches and remains optional for reduced-motion, small-screen, low-memory or data-saver contexts.
+- The research basis and quality limits are recorded in `RESEARCH-NIGERIA-DIGITAL-TOOLS-2026.md`; product boundaries are in `DIGITAL-RISK-STRATEGY.md`.
+- Frontend typecheck and production build passed on the current workspace; API tests passed 223/223. Browser E2E still needs a browser runtime to verify the new landing and checklist interactions.

@@ -12,6 +12,7 @@ import ExperienceRunHistoryPanel from './ExperienceRunHistoryPanel';
 import WorkspaceAccessDocuments from './WorkspaceAccessDocuments';
 import ExperienceSourceTimeline from './ExperienceSourceTimeline';
 import DigitalRiskAssessment from '../cyber/DigitalRiskAssessment';
+import SecurityStarterKit from '../public-search/SecurityStarterKit';
 import type { ExperienceClaim, ExperienceSource } from './experience-types';
 import './experience-home.css';
 import '../public-search/research-direction.css';
@@ -794,9 +795,10 @@ export default function ExperienceHome({ onLogout, userEmail }: { onLogout: () =
       </header>
 
       <section className="experience-hero">
-        <div className="experience-kicker"><Sparkles size={14} /> DIGITAL RISK INTELLIGENCE</div>
-        <h1>Know your digital exposure.<br /><span>Follow the evidence. Act early.</span></h1>
-        <p className="experience-lede">ADVERSE helps organisations understand public digital signals, review the evidence behind potential risks and decide what to do next. Use the research workspace for broader investigations too.</p>
+        <div className="experience-kicker"><Sparkles size={14} /> PRACTICAL DIGITAL SAFETY</div>
+        <h1>Protect your digital work.<br /><span>Clear evidence. Useful next steps.</span></h1>
+        <p className="experience-lede">Start with practical steps for accounts, devices, payments and backups. If you manage a website, review its bounded public signals. Use the evidence workspace for broader questions too.</p>
+        <SecurityStarterKit />
 
         <form className="experience-intent-form" onSubmit={submit}>
           <div className="experience-input-icon"><Compass size={20} /></div>

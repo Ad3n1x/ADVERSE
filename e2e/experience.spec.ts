@@ -1,29 +1,34 @@
 import { expect, test } from '@playwright/test';
+import { mockWorkspaceSession } from './mock-session';
 
 test('anonymous visitors are shown the public landing page on the experience route', async ({ page }) => {
   await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
   await expect(page.getByText(/preparing your intelligence workspace/i)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /protect your digital work/i })).toHaveCount(0);
   await expect(page.locator('.landing-nav-login')).toBeVisible();
 });
 
 test('a newly registered user enters the intent-first intelligence experience', async ({ page }) => {
   const email = 'adverse-experience-' + Date.now() + '@example.org';
-  await page.goto('/');
-  await page.locator('.landing-hero .landing-primary').click();
-  await page.getByLabel('Display name').fill('ADVERSE Experience Test');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password').fill('adverse-experience-test-password-123');
-  await page.locator('button.auth-submit').click();
-  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByLabel('What do you want to accomplish?')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockWorkspaceSession(page);
+  await test.step('register an account and open the authenticated experience', async () => {
+    await page.goto('/');
+    await page.locator('.safety-domain-actions .landing-primary').click();
+    await page.getByLabel('Display name').fill('ADVERSE Experience Test');
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password').fill('adverse-experience-test-password-123');
+    await page.locator('button.auth-submit').click();
+    await expect(page.getByRole('heading', { name: /protect your digital work/i })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByLabel('What do you want to accomplish?')).toBeVisible();
+  });
 });
 
 test('experience route keeps the public landing visible without a workspace loading screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/experience');
-  await expect(page.getByRole('heading', { name: /understand your public footprint/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /make your online work harder to disrupt/i })).toBeVisible();
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   await expect(page.getByText(/preparing your intelligence workspace/i)).toHaveCount(0);
@@ -34,6 +39,7 @@ test('authenticated experience supports source triage, claim links, chronology, 
   let savedSources: any[] = [];
   let savedClaims: any[] = [];
   let savedRuns: any[] = [];
+  await mockWorkspaceSession(page);
 
   await page.route('**/api/v1/experience/resolve', async route => {
     await route.fulfill({
@@ -116,17 +122,26 @@ test('authenticated experience supports source triage, claim links, chronology, 
   });
 
   const email = 'adverse-review-' + Date.now() + '@example.org';
-  await page.goto('/');
-  await page.locator('.landing-hero .landing-primary').click();
-  await page.getByLabel('Display name').fill('ADVERSE Review Test');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password').fill('adverse-review-test-password-123');
-  await page.locator('button.auth-submit').click();
-  await expect(page.getByRole('heading', { name: /know your digital exposure/i })).toBeVisible({ timeout: 30_000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await test.step('register an account and open the authenticated experience', async () => {
+    await page.goto('/');
+    await page.locator('.safety-domain-actions .landing-primary').click();
+    await page.getByLabel('Display name').fill('ADVERSE Review Test');
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password').fill('adverse-review-test-password-123');
+    await page.locator('button.auth-submit').click();
+    await expect(page.getByRole('heading', { name: /protect your digital work/i })).toBeVisible({ timeout: 30_000 });
+  });
 
-  await page.getByLabel('What do you want to accomplish?').fill('Research public energy storage');
-  await page.getByRole('button', { name: /^investigate$/i }).click();
-  await expect(page.locator('.experience-source-card').getByText('Public energy storage report').first()).toBeVisible({ timeout: 30_000 });
+  await test.step('research the fixture topic and display its mocked source', async () => {
+    const intent = page.getByLabel('What do you want to accomplish?');
+    const submit = page.getByRole('button', { name: /^investigate$/i });
+    await intent.fill('Research public energy storage');
+    await expect(intent).toHaveValue('Research public energy storage');
+    await expect(submit).toBeEnabled();
+    await page.locator('.experience-intent-form').evaluate((form: HTMLFormElement) => form.requestSubmit());
+    await expect(page.locator('.experience-source-card').getByText('Public energy storage report').first()).toBeVisible({ timeout: 30_000 });
+  });
   const coverageDetails = page.locator('details.experience-progress-details').filter({ hasText: 'How useful are the sources?' });
   await coverageDetails.locator('summary').click();
   const coveragePanel = page.locator('.experience-coverage-panel');

@@ -1,6 +1,6 @@
 # ADVERSE — Product Vision
 
-**Product direction:** An evidence-led digital risk intelligence platform grounded in public information and traceable evidence. The initial commercial beachhead is passive external digital-footprint intelligence for organisations and MSPs; the broader intent-to-action workflow remains a supporting product capability.
+**Product direction:** A minimal, self-serve digital safety and risk intelligence product grounded in practical action and traceable evidence. The first public experience is a free, private-to-device security checkup for people and small teams; passive domain intelligence is the deeper workflow for users responsible for a website. Broader intent-to-action research remains a supporting capability.
 
 ## The problem
 
@@ -77,6 +77,6 @@ A supported objective is not complete merely because search results were returne
 This document records the product owner's explicit intent-to-action clarification in the ADVERSE pull-request discussion on 21 November 2026. It supersedes any narrower description that presents ADVERSE as only a source-discovery or evidence-organization workspace. Implementation status must still be reported separately from this target vision.
 
 
-## Commercial direction — 3 December 2026
+## Product direction update — 5 December 2026
 
-The product's initial market is digital risk intelligence for Nigerian SMEs, managed service providers and small cybersecurity consultancies. The first customer problem is limited visibility into public-facing digital assets and threat signals. The initial product should prioritise passive domain intelligence, domain-control-verified recurring monitoring, threat-reputation integrations, evidence-linked findings and understandable defensive next steps. General research, source review, provenance graphs and the 3D experience remain supporting capabilities. People-search, personal profiling, arbitrary credential lookup, dark-web scraping, active scanning and exploitation are excluded from the initial product. See [the digital-risk strategy](DIGITAL-RISK-STRATEGY.md) for validation gates and implementation boundaries.
+The product owner clarified that ADVERSE should support a wide range of users, be minimal yet useful, and that customer interviews are not currently accessible. Reorient the public entry point around a no-account, browser-local security starter kit grounded in current Nigerian guidance. Keep passive public-domain intelligence and verified monitoring as a deeper workflow for authorized website/domain stewards—not the sole product identity or an MSP-only beachhead. Use opt-in, privacy-preserving product behavior and usability checks instead of interview-dependent validation. See [the Nigeria digital-tools research](RESEARCH-NIGERIA-DIGITAL-TOOLS-2026.md) and [digital-risk strategy](DIGITAL-RISK-STRATEGY.md) for source quality, acceptance gates and implementation boundaries.
